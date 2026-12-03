@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<!-- Standalone-Ausgabe der optimierten App-Version 1.25.62. -->
+<!-- Standalone-Ausgabe der optimierten App-Version 1.25.64. -->
 <style>
  .home-personal-inbox{margin:10px 0 18px;padding:13px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
 .home-personal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -24,9 +24,9 @@
 <title>Stall Abenteuerhof</title>
 
 
-<link rel="icon" type="image/png" href="icon-192.png?v=1.25.62">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1.25.62">
-<link rel="manifest" href="manifest.webmanifest?v=1.25.62">
+<link rel="icon" type="image/png" href="icon-192.png?v=1.25.64">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1.25.64">
+<link rel="manifest" href="manifest.webmanifest?v=1.25.64">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -11810,11 +11810,16 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
 #ponyGroupDetail .pony-group-range-nav{margin:0 0 14px;gap:8px;align-items:end}
 #ponyGroupDetail .pony-group-date-picker{min-width:0}
 #ponyGroupDetail .pony-group-date-picker select{min-height:48px}
-.pg-task-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
+.pg-task-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.pg-task-choices[hidden],#ponyGroupRecentEntries[hidden],#ponyGroupDocumentationView[hidden]{display:none!important}
 .pg-task-choice{min-width:0;min-height:86px;padding:14px 12px;border:1.5px solid var(--border-strong);border-radius:16px;background:var(--surface);color:var(--text);text-align:left;font:inherit;cursor:pointer;box-shadow:var(--shadow-xs)}
 .pg-task-choice strong{display:block;font-size:15px;line-height:1.25}
 .pg-task-choice small{display:block;margin-top:5px;font-size:12px;line-height:1.35;color:var(--text-secondary)}
 .pg-task-choice.selected{border-color:var(--navy);background:var(--navy-tint);box-shadow:0 0 0 1px var(--navy)}
+.pg-task-choice[data-complete="true"] small{color:var(--green,#276047)}
+#ponyGroupDetail .pg-person-open{color:var(--text-secondary);font-size:12px}
+#ponyGroupDetail .pg-person-row:not([data-state="open"]) .pg-person-open{display:none}
+.pg-task-choice:disabled{opacity:.6;cursor:default}
 .pg-task-choice:focus-visible{outline:3px solid rgba(110,154,52,.25);outline-offset:2px}
 .pg-secondary-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 16px;padding:0 2px}
 .pg-secondary-action,.pg-secondary-actions .pg-journal-extra-nav>summary{border:0;background:transparent;color:var(--text-secondary);font:inherit;font-size:13px;font-weight:700;padding:8px 0;cursor:pointer}
@@ -11824,11 +11829,39 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
 .pg-secondary-actions .pg-journal-extra-nav>summary::-webkit-details-marker{display:none}
 .pg-secondary-actions .pg-journal-extra-nav-actions{position:absolute;right:18px;z-index:3;padding:8px;border:1px solid var(--border);border-radius:12px;background:var(--surface);box-shadow:var(--shadow-md)}
 #ponyGroupDocumentationView[data-entry-mode="documentation"] .pg-attendance-optional{display:none}
-#ponyGroupDocumentationView[data-entry-mode="attendance"] .pg-activity{display:none}
-#ponyGroupDocumentationView[data-entry-mode="attendance"] .pg-attendance-optional{display:block}
-#ponyGroupDocumentationView[data-entry-mode="attendance"] .pg-attendance-optional>summary{display:none}
+#ponyGroupDocumentationView:is([data-entry-mode="attendance"],[data-entry-mode="summary"]) .pg-activity{display:none}
+#ponyGroupDocumentationView:is([data-entry-mode="attendance"],[data-entry-mode="summary"]) .pg-attendance-optional>summary{display:none}
+#ponyGroupDocumentationView[data-entry-mode="attendance"] .pony-group-entry-actions,
+#ponyGroupDocumentationView[data-entry-mode="summary"] .pony-group-entry-actions,
+#ponyGroupDocumentationView:not([data-entry-mode="summary"]) .pg-current-entry{display:none!important}
+#ponyGroupDocumentationView[data-entry-mode="summary"] :is(.pg-current-entry,.pg-extra-details){display:none}
+#ponyGroupDetail .pg-attendance-overview{display:grid;gap:4px;padding:0 16px 12px;font-size:14px;overflow-wrap:anywhere}
+#ponyGroupDetail .pg-attendance-overview p{margin:0}
+#ponyGroupDetail .pg-absent-names{color:#8e3e32;font-weight:700}
+#ponyGroupDetail .pg-person-row{grid-template-columns:minmax(0,1fr) minmax(195px,auto) minmax(100px,1fr)}
+#ponyGroupDetail .pg-person-status button{flex:1;min-height:44px;padding:5px 8px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+#ponyGroupDetail .pg-person-status button[aria-pressed="true"]{border:2px solid currentColor}
+#ponyGroupDetail .pg-person-status button[aria-pressed="true"][data-state="present"]{background:#e2f2e6;color:#245637}
+#ponyGroupDetail .pg-person-status button[aria-pressed="true"][data-state="absent"]{background:#fff0eb;color:#8e3e32}
+#ponyGroupDetail .pg-person-status button[aria-pressed="true"][data-state="excused"]{background:#fbf6e5;color:#6b5523}
+@media(max-width:620px){
+  #ponyGroupDetail .pg-person-row{grid-template-columns:minmax(0,1fr) auto}
+  #ponyGroupDetail .pg-person-status{grid-column:1/-1;grid-row:2}
+  #ponyGroupDetail .pg-pony-picker,#ponyGroupDetail .pg-helper-note{grid-column:2;grid-row:1}
+  #ponyGroupDetail .pg-pony-picker.not-present{display:none}
+}
 #ponyGroupDocumentationView .pony-group-entry-actions{margin-top:14px}
 #ponyGroupDetail .pg-current-entry{margin-bottom:12px}
+#ponyGroupsOverview .pony-group-day-block.pg-day-highlight .pony-group-day-title{color:var(--green,#276047)}
+#ponyGroupsOverview .pony-group-row.pg-today-row{background:var(--green-tint,#e9f1e8)}
+#ponyGroupsOverview .pony-group-row small{overflow-wrap:anywhere}
+#ponyGroupRecentEntries{margin:0 0 12px}
+#ponyGroupRecentEntries .pony-group-recent-row{width:100%;border:0;border-top:1px solid var(--border);background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+#ponyGroupRecentEntries .pony-group-recent-row:last-child{padding-bottom:2px}
+#ponyGroupRecentEntries .pony-group-recent-row:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.pg-people-link,.pg-history-back{border:0;background:none;color:var(--navy);font:inherit;font-weight:700;min-height:44px;text-align:left;cursor:pointer;padding:7px 0}
+.pg-history-back[hidden],.pg-people-link[hidden]{display:none}
+#ponyGroupDetail #ponyGroupPreviousDates{margin:-8px 0 7px;font-size:13px}
 @media(max-width:420px){
   #ponyGroupDetail .pony-group-detail-head{padding:12px 14px}
   .pg-task-choice{min-height:80px;padding:12px 10px}
@@ -11857,7 +11890,7 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
 <div class="topbar">
   <div class="topbar-inner">
     <div class="topbar-brand-row">
-      <img class="topbar-logo" src="./icon-192.png?v=1.25.62" alt="Abenteuerhof Freiburg">
+      <img class="topbar-logo" src="./icon-192.png?v=1.25.64" alt="Abenteuerhof Freiburg">
       <div class="topbar-brand-copy">
         <div class="eyebrow">ABENTEUERHOF FREIBURG</div>
         <button type="button" class="brand-home-btn" id="brandHomeBtn" aria-label="Zur Startseite">Stall Abenteuerhof</button>
@@ -12233,7 +12266,7 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
 <div id="ponyGroupsScreen" style="display:none;">
   <button class="back-link" id="ponyGroupsBackBtn">Startseite</button>
   <div class="detail-header">Ponygruppen</div>
-  <div class="detail-sub">Euer digitales Gruppenbuch</div>
+  <div class="detail-sub">Anwesenheit und Inhalte für eure Gruppentermine</div>
   <div class="access-scope-line" id="ponyGroupAccessScope">
     <span class="access-scope-pill team">Pferdeteam</span>
     <span>Nur für das Pferdeteam</span>
@@ -12424,37 +12457,40 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
     </div>
 
     <div class="pony-group-range-nav" id="ponyGroupDocumentationRangeNav">
-      <button type="button" class="week-nav-btn" id="ponyGroupRangePrev" aria-label="Frühere Termine laden">‹</button>
-      <label class="pony-group-date-picker" for="ponyGroupDateSelect">Datum
+      <button type="button" class="week-nav-btn" id="ponyGroupRangePrev" aria-label="Frühere Termine anzeigen" title="Frühere Termine anzeigen">‹</button>
+      <label class="pony-group-date-picker" for="ponyGroupDateSelect">Termin
         <select id="ponyGroupDateSelect" aria-label="Termin für Anwesenheit und Inhalte"></select>
         <span class="pony-group-range-title" id="ponyGroupRangeTitle"></span>
       </label>
       <button type="button" class="week-nav-btn" id="ponyGroupRangeNext" aria-label="Spätere Termine laden">›</button>
     </div>
 
-    <div class="pg-task-choices" id="ponyGroupTaskChoices" role="group" aria-label="Was möchtest du eintragen?">
-      <button type="button" class="pg-task-choice selected" id="ponyGroupTabToday" data-pony-group-view="attendance" aria-pressed="true">
-        <strong>Dokumentation</strong>
-        <small>Was wurde gemacht?</small>
-      </button>
+    <button type="button" class="pg-people-link" id="ponyGroupPreviousDates">Vergangenen Termin auswählen</button>
+    <div class="pg-task-choices" id="ponyGroupTaskChoices" role="group" aria-label="Für diesen Termin">
       <button type="button" class="pg-task-choice" id="ponyGroupTaskAttendance" aria-pressed="false">
-        <strong>Anwesenheit</strong>
-        <small>Wer war da und welches Pony?</small>
+        <strong>Anwesenheit abhaken</strong>
+        <small id="ponyGroupAttendanceCardStatus" aria-live="polite">Noch offen</small>
+      </button>
+      <button type="button" class="pg-task-choice" id="ponyGroupTabToday" aria-pressed="false">
+        <strong id="ponyGroupContentCardTitle">Inhalte dokumentieren</strong>
+        <small id="ponyGroupContentCardStatus" aria-live="polite">Noch offen</small>
       </button>
     </div>
+    <button type="button" id="ponyGroupTasksBack" class="pg-history-back" hidden>Zurück zum Termin</button>
     <div class="pg-secondary-actions">
-      <button type="button" class="pg-secondary-action" id="ponyGroupTabOverview" data-pony-group-view="overview" role="tab" aria-selected="false">Bisherige Einträge</button>
+      <button type="button" class="pg-secondary-action" id="ponyGroupTabOverview" data-pony-group-view="overview" aria-pressed="false">Alle Einträge ansehen</button>
       <details class="pg-journal-extra-nav" id="ponyGroupExtraNav">
-        <summary>Vorbereitung</summary>
+        <summary>Mehr zur Gruppe</summary>
         <div class="pg-journal-extra-nav-actions">
-          <button type="button" class="pony-group-detail-tab" id="ponyGroupTabPlanning" data-pony-group-view="planning" role="tab" aria-selected="false">Vorbereitung öffnen</button>
+          <button type="button" class="pony-group-detail-tab" id="ponyGroupTabPlanning" data-pony-group-view="planning" aria-pressed="false">Vorbereitung</button>
+          <button type="button" class="pg-people-link" id="ponyGroupCurrentRoster" hidden>Personenliste bearbeiten</button>
         </div>
       </details>
     </div>
     <p id="ponyGroupViewHint" class="pony-group-view-hint" hidden></p>
 
     <div id="ponyGroupPlanningView" hidden></div>
-
+    <section id="ponyGroupRecentEntries" aria-label="Die letzten drei dokumentierten Termine"></section>
     <div id="ponyGroupDocumentationView">
       <div id="ponyGroupAppointments" class="pony-group-appointments"></div>
     </div>
@@ -12779,6 +12815,12 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
   <div class="detail-header">Was ist neu?</div>
   <div class="detail-sub" id="changelogVersionLabel">Stall Abenteuerhof · Version 1.25.11 · 24.10.2026</div>
 
+  <div class="card changelog-card">
+    <div class="changelog-version">Version 1.25.64</div>
+    <p>Die Anwesenheitsliste ist direkt beim Öffnen einer Gruppe sichtbar. Bei jeder Person können „Da“, „Fehlt“ und „Entschuldigt“ direkt ausgewählt werden. Die fehlenden und entschuldigten Personen stehen zusätzlich gesammelt über der Liste.</p>
+    <div class="changelog-version">Version 1.25.63</div>
+    <p>Im Gruppenbuch gibt es pro Termin einen direkten Einstieg für Anwesenheit und einen für Inhalte. Beide haben einen eigenen Speicherstand. Die letzten drei Inhalte stehen direkt auf der Gruppenseite.</p>
+  </div>
   <div class="card changelog-card">
     <div class="changelog-version">Version 1.25.62</div><p>Beim Dokumentieren sind die letzten drei Gruppeninhalte wieder sofort sichtbar.</p><ul><li>„Die letzten Male“ steht kompakt direkt vor der neuen Aktivität.</li><li>Datum, Aktivität und Hinweis fürs nächste Mal bleiben auf einen Blick erkennbar.</li><li>Der vollständige Verlauf bleibt zusätzlich über „Bisherige Einträge“ erreichbar.</li></ul><div class="changelog-version">Version 1.25.61</div><p>Die Gruppenseite führt jetzt mit zwei klaren Kacheln durch den Alltag.</p><ul><li>Dokumentation und Anwesenheit sind eindeutig getrennt.</li><li>Es ist immer nur der gewählte Arbeitsbereich sichtbar.</li><li>Bisherige Einträge und Vorbereitung stehen nachgeordnet bereit.</li><li>Der Speichern-Button bleibt in beiden Bereichen erreichbar.</li></ul><div class="changelog-version">Version 1.25.60</div><p>Die Personenlisten bei den Ponygruppen sind klar und selbstverständlich beschriftet.</p><ul><li>Der unnötig warnende Zusatz wurde entfernt.</li><li>Der Einstieg beschreibt jetzt direkt, was sich dort verwalten lässt.</li></ul><div class="changelog-version">Version 1.25.59</div><p>Gesundheitseinträge lassen sich wieder zuverlässig öffnen.</p><ul><li>Beim Antippen eines Ponys öffnet sich die Gesundheitsakte wieder ohne Abbruch.</li><li>Die übrigen Bereiche und gespeicherten Daten bleiben unverändert.</li></ul><div class="changelog-version">Version 1.25.58</div><p>OneSignal und die nicht verwendeten Push-Benachrichtigungen wurden vollständig aus der aktiven App entfernt.</p><ul><li>Die App lädt keinen externen OneSignal-Code mehr.</li><li>Push-Einstellungen und Benachrichtigungsoptionen wurden aus den Formularen entfernt.</li><li>Bereits registrierte OneSignal-Worker werden beim nächsten Start automatisch abgemeldet.</li><li>„Neu für dich“, Kommentare und Hinweise innerhalb der App bleiben erhalten.</li></ul><div class="changelog-version">Version 1.25.57</div><p>Das öffentliche Projekt wurde auf die tatsächlich benötigten App-Dateien reduziert.</p><ul><li>Veraltete Einbau-, Test- und Push-Dokumente wurden entfernt.</li><li>Bereits in der App enthaltene doppelte JavaScript- und CSS-Dateien wurden gelöscht.</li><li>Die laufende App, Icons und der verwendete Push-Worker bleiben unverändert erhalten.</li></ul><div class="changelog-version">Version 1.25.56</div><p>Der nicht mehr benötigte Helfi-Kalender wurde vollständig aus der Oberfläche entfernt.</p><ul><li>Die Helfi-Einteilung erscheint nicht mehr bei den Ponygruppen.</li><li>Einladungslink und separate Helfi-Seite wurden entfernt.</li><li>Die normalen Ponygruppen, Personenlisten und Gruppendokumentation bleiben unverändert.</li></ul><div class="changelog-version">Version 1.25.55</div><p>Neue Aufgaben-Kommentare erscheinen ausschließlich bei der Erstellerin unter „Neu für dich“. Sie lösen bewusst keinen Push aus; automatische Push-Erinnerungen werden nicht eingerichtet.</p><div class="changelog-version">Version 1.25.51</div><p>Im Bereich Aktivitäten gibt es nur noch „Neuer Eintrag“ mit der direkt sichtbaren Frage „Für welchen Tag?“.</p><div class="changelog-version">Version 1.25.50</div><p>Aktivitäten nachtragen ist einfacher sichtbar; Gruppenbuch und Pony-Bewegung bleiben getrennt. Persönliche Mitteilungen, Kommentar-Herzen und Entwurfs-Hinweise wurden überarbeitet.</p><div class="changelog-version">Version 1.25.49</div><p>Das Ponygruppenbuch trennt Eintragen und Nachschlagen jetzt klar voneinander.</p><ul><li>Unter „Eintragen“ ist ausschließlich der ausgewählte Termin sichtbar – ohne alte Einträge darüber.</li><li>Inhalte stehen an erster Stelle und lassen sich vollständig ohne Kindernamen oder Anwesenheitsliste dokumentieren.</li><li>Anwesenheit und Ponyzuordnung sind nur noch ein eingeklappter, optionaler Zusatz; bestehende Daten bleiben erhalten.</li><li>Der Verlauf zeigt ausschließlich dokumentierte Inhalte als kompakte Liste und ist unabhängig davon, wer anwesend war.</li><li>Datum und Speicherstatus zeigen eindeutig „Gespeichert“ oder „Nicht gespeichert“ – auch auf kleinen Handys ohne seitliches Scrollen.</li></ul><div class="changelog-version">Version 1.25.48</div><p>Gespeicherte Ponygruppen-Einträge lassen sich jetzt direkt und verständlich korrigieren.</p><ul><li>Bei den bisherigen Einträgen führt „Bearbeiten“ unmittelbar zum vorausgefüllten Termin.</li><li>Bei einem vorhandenen Eintrag heißt die Hauptaktion eindeutig „Änderungen speichern“.</li><li>Nach dem Speichern bleibt die Bestätigung sichtbar und weist auch auf die übernommenen Pony-Aktivitäten hin.</li><li>Der aktuell geöffnete Termin wird nicht mehr zusätzlich unter „Zuletzt in dieser Gruppe“ wiederholt.</li></ul><div class="changelog-version">Version 1.25.47</div><p>Das Ponygruppenbuch bleibt auch auf dem Handy klar und einfach.</p><ul><li>Im Alltag stehen nur noch „Gruppe“ und „Verlauf“ im Vordergrund.</li><li>Anwesenheit, Ponyzuordnung und Aktivität werden gemeinsam in einem übersichtlichen Gruppenbuch erfasst.</li><li>Vorbereitung liegt unter „Weitere Funktionen“, damit sie den täglichen Ablauf nicht überlädt.</li><li>Auf kleinen Handys steht die Ponyauswahl gut lesbar unter Name und Anwesenheit statt gequetscht daneben.</li></ul>
     <div class="changelog-version">Version 1.25.46</div><p>Die Vorbereitung der Ponygruppen ist jetzt auch ohne App-Erfahrung verständlich.</p><ul><li>Statt automatischer Mehrwochen- und Konzeptplanung wird nur noch der ausgewählte Termin vorbereitet.</li><li>Es gibt drei klare Angaben: Was machen wir, was muss bereitliegen und welcher Hinweis ist fürs Team wichtig.</li><li>Nach dem Speichern erscheint ein deutliches grünes „Gespeichert“; jede weitere Änderung wird sofort als „Noch nicht gespeichert“ markiert.</li><li>Angefangene Formulare sprechen nicht mehr technisch von alten Entwürfen, sondern fragen verständlich nach „Weitermachen“ oder „Neu beginnen“.</li><li>Bestehende ausführliche Planungen bleiben erhalten und können bei Bedarf aufgeklappt werden.</li></ul><div class="changelog-version">Version 1.25.45</div><p>Aktivitäten lassen sich jetzt zeitlich klar einordnen.</p><ul><li>Bei normalen Einträgen reicht die kurze Pflichtauswahl „Vormittag“ oder „Nachmittag“; eine genaue Uhrzeit bleibt freiwillig.</li><li>Ponygruppe 1, Ponygruppe 2 und Bildungsprojekte erhalten ihre Tageszeit automatisch.</li><li>Wochenübersicht und Verlauf trennen Vormittag und Nachmittag sichtbar, ohne die Pony-Zeilen oder Wochentage zu verändern.</li><li>Der Verlauf zeigt diese Woche nicht doppelt und hält ältere Einträge platzsparend zurück.</li><li>In den Pony-Grundinfos heißt das Feld jetzt eindeutig „Ehrenamtliche Personen“.</li></ul>
@@ -16539,8 +16581,8 @@ function updateThemePresetSelection(colors) {
 }
 
 
-const STALL_APP_VERSION = '1.25.62';
-const STALL_APP_VERSION_DATE = '24.11.2026';
+const STALL_APP_VERSION = '1.25.64';
+const STALL_APP_VERSION_DATE = '03.12.2026';
 (function syncVersionLabels_() {
   const versionText = `Version ${STALL_APP_VERSION} · ${STALL_APP_VERSION_DATE}`;
   const settingsLabel = document.getElementById('appVersionLabel');
@@ -17190,6 +17232,7 @@ function showScreen(name) {
     if (el) el.style.display = (id === name) ? 'block' : 'none';
   });
   if (name === 'moreScreen') renderMoreScreen();
+  if (name === 'ponyGroupsScreen') renderPonyGroupOverviewHighlight_();
   updateMainNavigation(name);
 }
 
@@ -19068,8 +19111,7 @@ async function renderTodayHandover() {
 
 /* ---------- Home ---------- */
 
-/* Persönliche, stille Mitteilungen: nur zu eigenen Aufgaben und ihren Kommentaren.
-   Gelesen-Status ist pro Zugang lokal; das eigentliche To-do bleibt im gemeinsamen Datenbestand. */
+/* Persönliche, stille Mitteilungen. Gelesen-Status ist pro Zugang lokal. */
 let homePersonalHistoryOpen_ = false;
 function personalInboxOwner_(){
   return String(getCurrentPersonId() || (getRole()+':'+(currentUserName || getRememberedUserName() || '')))
@@ -19082,8 +19124,10 @@ function personalInboxReadIds_(){
 }
 function personalInboxMarkRead_(id){
   const seen=personalInboxReadIds_();seen[id]=Date.now();
-  const kept=Object.entries(seen).filter(([,ts])=>Date.now()-Number(ts||0)<90*86400000).slice(-350);
-  try{localStorage.setItem(personalInboxStorageKey_(),JSON.stringify(Object.fromEntries(kept)));}catch(e){}
+  const kept=Object.entries(seen).filter(([id,ts])=>id.startsWith('absence:') || Date.now()-Number(ts||0)<90*86400000);
+  const taskReads=kept.filter(([id])=>!id.startsWith('absence:')).slice(-350);
+  const absenceReads=kept.filter(([id])=>id.startsWith('absence:'));
+  try{localStorage.setItem(personalInboxStorageKey_(),JSON.stringify(Object.fromEntries([...absenceReads,...taskReads])));}catch(e){}
 }
 /* Herz-Reaktionen besitzen im bisherigen Backend keinen eigenen Zeitstempel.
    Der erste Sichtkontakt wird pro Person und Gerät einmal gespeichert. */
@@ -19146,7 +19190,7 @@ function personalInboxEvents_(todos){
     const at=Number(firstSeen[heart.idBase])||now;
     events.push({...heart,id:heart.idBase+':'+at,at});
   }
-  return events.sort((a,b)=>b.at-a.at).slice(0,120);
+  return [...events, ...ponyGroupPersonalAbsenceEvents_()].sort((a,b)=>b.at-a.at).slice(0,120);
 }
 document.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&!document.getElementById('homePersonalPreview')?.hidden)closePersonalInboxPreview_();
@@ -19203,6 +19247,15 @@ async function renderHomePersonalInbox_(todos){
     button.onclick=async()=>{
       const e=events.find(event=>event.id===button.dataset.inboxId);
       if(!e)return;
+      if (e.kind === 'absence') {
+        const fresh = ponyGroupPersonalAbsenceEvents_().find(item => item.id === e.id);
+        if (fresh) {
+          personalInboxMarkRead_(e.id);
+          openPonyGroupChildHistory(fresh.groupId, fresh.childId, fresh.childName, fresh.absenceDates);
+        }
+        await renderHomePersonalInbox_(todos);
+        return;
+      }
       personalInboxMarkRead_(e.id);
       openPersonalInboxPreview_(e);
       await renderHomePersonalInbox_(todos);
@@ -24370,7 +24423,7 @@ function getPonyGroupAttendanceHistory(groupId) {
   const result = [];
 
   for (const [key, raw] of Object.entries(cache)) {
-    if (!key.startsWith(prefix)) continue;
+    if (!key.startsWith(prefix) || !keyVisibleInCurrentScope_(key, raw)) continue;
 
     const dateStr = key.slice(prefix.length);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) continue;
@@ -24420,6 +24473,70 @@ function getPonyGroupAttendanceHistory(groupId) {
   }
 
   return result.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function ponyGroupExcludedAttendanceDates_(groupId) {
+  const excluded = new Set();
+  const prefix = `ponygroup:schedule:${groupId}:`;
+  for (const [key, raw] of Object.entries(cache)) {
+    if (!key.startsWith(prefix) || !keyVisibleInCurrentScope_(key, raw)) continue;
+    const slot = key.slice(prefix.length);
+    if (!ponyGroupMovementDateValid_(slot)) continue;
+    try { if (JSON.parse(raw)?._archived) continue; } catch (e) { continue; }
+    const schedule = ponyGroupScheduleFromRaw_(raw, slot);
+    if (schedule.date !== slot || schedule.cancelled) excluded.add(slot);
+    if (schedule.cancelled) excluded.add(schedule.date);
+  }
+  return excluded;
+}
+
+function ponyGroupAbsenceEpisode_(history, childId, today, excluded) {
+  const recent = [];
+  let started = '';
+  let absenceDates = [];
+  for (const appointment of history) {
+    if (appointment.date > today || excluded.has(appointment.date)) continue;
+    const status = appointment.statusById?.[childId];
+    if (!['present', 'excused', 'absent'].includes(status)) continue;
+    recent.push({date:appointment.date, status});
+    if (recent.length > 5) recent.shift();
+    absenceDates = recent.filter(item => item.status === 'absent').map(item => item.date);
+    if (absenceDates.length < 3) started = '';
+    else if (!started) started = appointment.date;
+  }
+  if (!started) return null;
+  return {started, absenceDates, total:recent.length};
+}
+
+function ponyGroupPersonalAbsenceEvents_() {
+  const account = getRole() === 'pferdeteam' ? getTeamAuth() : null;
+  // Abgleich mit dem bestätigten Teamkonto, nicht mit dem lokal eingegebenen Namen.
+  const recipient = normalizedPersonKey(account?.user);
+  if (!['franzi', 'franziska', 'franziska-winter', 'franzi-winter'].includes(recipient)) return [];
+  const today = todayStr();
+  const events = [];
+  for (const group of Object.values(PONY_GROUPS)) {
+    const rosterKey = ponyGroupRosterKey(group.id);
+    if (!keyVisibleInCurrentScope_(rosterKey) || !cache[rosterKey]) continue;
+    let roster;
+    try { roster = normalizePonyGroupRoster(JSON.parse(cache[rosterKey])); } catch (e) { continue; }
+    if (!roster.length) continue;
+    const history = getPonyGroupAttendanceHistory(group.id);
+    const excluded = ponyGroupExcludedAttendanceDates_(group.id);
+    for (const child of roster.filter(person => person.type === 'child')) {
+      const episode = ponyGroupAbsenceEpisode_(history, child.id, today, excluded);
+      if (!episode) continue;
+      events.push({
+        kind:'absence',
+        id:`absence:${group.id}:${encodeURIComponent(child.id)}:${episode.started}`,
+        at:ponyGroupDateFromStr(episode.started).getTime(),
+        title:`${group.day} · ${group.title}`,
+        detail:`Ein Kind fehlt bei ${episode.absenceDates.length} von ${episode.total} erfassten Terminen.`,
+        groupId:group.id, childId:child.id, childName:child.name, absenceDates:episode.absenceDates
+      });
+    }
+  }
+  return events;
 }
 
 function ponyGroupChildAttendanceDates(childId, attendanceHistory) {
@@ -24559,11 +24676,16 @@ function ensurePonyGroupChildHistoryModal() {
   return modal;
 }
 
-function openPonyGroupChildHistory(groupId, childId, childName) {
+function openPonyGroupChildHistory(groupId, childId, childName, absenceDates = null) {
   const group = PONY_GROUPS[groupId];
   if (!group) return;
 
   const records = ponyGroupChildHistoryRecords(groupId, childId);
+  const flagged = absenceDates ? records.filter(item => absenceDates.includes(item.date)) : [];
+  const items = flagged.length ? [
+    ...flagged,
+    ...records.filter(item => !absenceDates.includes(item.date))
+  ] : records;
   const presentRecords = records.filter(item => item.status === 'present');
   const excusedCount = records.filter(item => item.status === 'excused').length;
   const absentCount = records.filter(item => item.status === 'absent').length;
@@ -24575,6 +24697,7 @@ function openPonyGroupChildHistory(groupId, childId, childName) {
   modal.querySelector('#ponyGroupChildHistorySubtitle').textContent = `${group.day} · ${group.title}${group.time ? ' · ' + group.time : ''}`;
 
   const summary = [];
+  if (flagged.length) summary.push(`<span>${flagged.length} Fehltermine für diesen Hinweis stehen oben</span>`);
   summary.push(`<span>${presentRecords.length}× da</span>`);
   if (excusedCount) summary.push(`<span>${excusedCount}× entschuldigt</span>`);
   if (absentCount) summary.push(`<span>${absentCount}× gefehlt</span>`);
@@ -24584,7 +24707,7 @@ function openPonyGroupChildHistory(groupId, childId, childName) {
 
   const statusLabel = { present:'Da', excused:'Entschuldigt', absent:'Fehlt' };
   const list = modal.querySelector('#ponyGroupChildHistoryList');
-  list.innerHTML = records.length ? records.map(item => {
+  list.innerHTML = items.length ? items.map(item => {
     const sessionCopy = item.status === 'present' && item.tags.length
       ? `<div class="pony-group-child-history-session"><strong>Im Termin:</strong> ${escapeHtml(item.tags.join(' · '))}</div>`
       : '';
@@ -25858,7 +25981,7 @@ function ponyGroupRecentContentEntries(groupId, beforeDateStr, limit = 3) {
   const entries = [];
 
   for (const [key, raw] of Object.entries(cache)) {
-    if (!key.startsWith(prefix)) continue;
+    if (!key.startsWith(prefix) || !keyVisibleInCurrentScope_(key, raw)) continue;
     const dateStr = key.slice(prefix.length);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr) || dateStr >= beforeDateStr) continue;
     try {
@@ -25875,25 +25998,22 @@ function ponyGroupRecentContentEntries(groupId, beforeDateStr, limit = 3) {
 
 function ponyGroupRecentContentHtml(groupId, beforeDateStr) {
   const recent = ponyGroupRecentContentEntries(groupId, beforeDateStr, 3);
-  if (!recent.length) return '';
 
   return `
     <div class="pony-group-recent-box">
       <div class="pony-group-recent-title">Die letzten Male</div>
       ${recent.map(item => {
-        const summary = item.tags.length
-          ? item.tags.join(' · ')
-          : shortText(item.text || 'Inhalt dokumentiert', 70);
-        return `<div class="pony-group-recent-row">
+        const summary = [item.tags.join(' · '), item.text].filter(Boolean).join(' — ');
+        return `<button type="button" class="pony-group-recent-row" data-recent-group-date="${escapeHtml(item.date)}">
           <span>${escapeHtml(ponyGroupAttendanceDateLabel(item.date))}</span>
-          <strong>${escapeHtml(summary)}</strong>
-          ${item.wishes ? `<small>Nächstes Mal: ${escapeHtml(shortText(item.wishes, 60))}</small>` : ''}
-        </div>`;
-      }).join('')}
+          <strong>${escapeHtml(shortText(summary || 'Hinweis dokumentiert', 105))}</strong>
+          ${item.wishes ? `<small>Für nächstes Mal: ${escapeHtml(shortText(item.wishes, 100))}</small>` : ''}
+        </button>`;
+      }).join('') || '<p class="pg-muted">Für diese Gruppe gibt es noch keine früheren Einträge.</p>'}
     </div>`;
 }
 
-async function savePonyGroupSession_(groupId, dateStr, text, tags = [], wishes = '', statusById = {}, note = '', ponyById = {}, bases = {}, freePonyIds = null) {
+async function savePonyGroupEntry(groupId, dateStr, text, tags = [], wishes = '', bases = {}) {
   const practiced = typeof window !== 'undefined' && window.StallPonyPlanner ? window.StallPonyPlanner.practicedGoals(groupId, dateStr) : null;
   return serializePonyGroupSave_(groupId, dateStr, async () => {
   const by = currentUserName || getRememberedUserName() || promptUserName() || '';
@@ -25906,9 +26026,7 @@ async function savePonyGroupSession_(groupId, dateStr, text, tags = [], wishes =
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) previous = parsed;
   } catch (e) { /* Einen unlesbaren Alt-Eintrag bewusst neu erfassen. */ }
 
-  const attendanceRaw = await storageGet(ponyGroupAttendanceKey(groupId, dateStr));
-  const previousFree = (()=>{try{return JSON.parse(attendanceRaw||'{}').freePonyIds||[];}catch(e){return [];}})();
-  const attendance = normalizePonyGroupAttendancePayload_(statusById, note, ponyById, by, at, freePonyIds === null ? previousFree : freePonyIds);
+  const attendance = await getPonyGroupAttendance(groupId, dateStr);
   const roster = await getPonyGroupRoster(groupId);
   const childIds = new Set(roster.filter(person => person.type !== 'helper').map(person => String(person.id)));
   const ponyIds = [...new Set(Object.entries(attendance.ponyById)
@@ -25933,23 +26051,13 @@ async function savePonyGroupSession_(groupId, dateStr, text, tags = [], wishes =
   delete entry.archivedAt;
   delete entry.archivedBy;
 
-  // Erst beide Datensätze dauerhaft vormerken; bei einem Speicherfehler bleibt
-  // der bisherige Stand von Anwesenheit und Inhalten vollständig erhalten.
-  const attendanceKey = ponyGroupAttendanceKey(groupId, dateStr);
   const context = {groupId, dateStr};
   const ok = await storageSetPonyGroupAtomic_([
-    {type:'set', key:contentKey, value:JSON.stringify(entry), expectedKey:contentKey, expectedValue:Object.prototype.hasOwnProperty.call(bases,'baseContent') ? bases.baseContent : raw},
-    {type:'set', key:attendanceKey, value:JSON.stringify(attendance), expectedKey:attendanceKey, expectedValue:Object.prototype.hasOwnProperty.call(bases,'baseAttendance') ? bases.baseAttendance : await storageGet(attendanceKey)}
+    {type:'set', key:contentKey, value:JSON.stringify(entry), expectedKey:contentKey, expectedValue:Object.prototype.hasOwnProperty.call(bases,'baseContent') ? bases.baseContent : raw}
   ], context);
   if (!ok && context.reason) showActionToast('Nicht gespeichert: Eine ältere Gruppenänderung wartet noch. Bitte zuerst die Stände im Verbindungshinweis vergleichen.');
   return ok;
   });
-}
-
-async function savePonyGroupEntry(groupId, dateStr, text, tags = [], wishes = '') {
-  const attendance = await getPonyGroupAttendance(groupId, dateStr);
-  return await savePonyGroupSession_(groupId, dateStr, text, tags, wishes,
-    attendance.statusById, attendance.note, attendance.ponyById, {}, attendance.freePonyIds);
 }
 
 async function deletePonyGroupEntry(groupId, dateStr, bases = {}) {
@@ -25972,8 +26080,7 @@ function ponyGroupScheduleKey(groupId, slotDateStr) {
   return `ponygroup:schedule:${groupId}:${slotDateStr}`;
 }
 
-async function getPonyGroupSchedule(groupId, slotDateStr) {
-  const raw = await storageGet(ponyGroupScheduleKey(groupId, slotDateStr));
+function ponyGroupScheduleFromRaw_(raw, slotDateStr) {
   if (!raw) return { date: slotDateStr, cancelled: false };
   try {
     const parsed = JSON.parse(raw);
@@ -25985,6 +26092,59 @@ async function getPonyGroupSchedule(groupId, slotDateStr) {
     };
   } catch(e) {
     return { date: slotDateStr, cancelled: false };
+  }
+}
+
+async function getPonyGroupSchedule(groupId, slotDateStr) {
+  const raw = await storageGet(ponyGroupScheduleKey(groupId, slotDateStr));
+  return ponyGroupScheduleFromRaw_(raw, slotDateStr);
+}
+
+function renderPonyGroupOverviewHighlight_() {
+  const root = document.getElementById('ponyGroupsOverview');
+  if (!root || !getDataAccessToken()) return;
+  const today = todayStr();
+  const upcoming = [];
+  for (const row of root.querySelectorAll('.pony-group-row')) {
+    const group = PONY_GROUPS[row.dataset.groupId];
+    if (!group || !keyVisibleInCurrentScope_(ponyGroupRosterKey(group.id))) continue;
+    const dates = ponyGroupAppointmentDates(group, 0).map(date => {
+      const slot = toLocalDateStr(date);
+      const key = ponyGroupScheduleKey(group.id, slot);
+      return ponyGroupScheduleFromRaw_(keyVisibleInCurrentScope_(key) ? cache[key] : null, slot);
+    });
+    const next = dates.filter(item => !item.cancelled && item.date >= today)
+      .sort((a, b) => a.date.localeCompare(b.date))[0];
+    const sub = row.querySelector('small');
+    if (sub) sub.textContent = group.time || group.day;
+    row.classList.remove('pg-today-row');
+    if (next) upcoming.push({row, group, date:next.date});
+  }
+  root.querySelectorAll('.pg-day-highlight').forEach(day => day.classList.remove('pg-day-highlight'));
+  const nearest = upcoming.map(item => item.date).sort()[0];
+  for (const item of upcoming.filter(candidate => candidate.date === nearest)) {
+    const {row, group, date} = item;
+    const sub = row.querySelector('small');
+    const parts = [group.time].filter(Boolean);
+    if (date === today) {
+      const contentKey = ponyGroupStorageKey(group.id, date);
+      const attendanceKey = ponyGroupAttendanceKey(group.id, date);
+      const content = keyVisibleInCurrentScope_(contentKey) ? ponyGroupCachedContentForDate(group.id, date) : {};
+      let done = false;
+      try {
+        const attendance = keyVisibleInCurrentScope_(attendanceKey) ? JSON.parse(cache[attendanceKey] || '{}') : {};
+        done = Object.keys(attendance.statusById || {}).length > 0 || !!attendance.presentIds?.length;
+      } catch (e) {}
+      const documented = !!(content.text || content.wishes || content.tags?.length);
+      parts.unshift('Heute');
+      parts.push(done ? 'Anwesenheit erfasst' : 'Anwesenheit offen');
+      parts.push(documented ? 'Inhalte gespeichert' : 'Inhalte offen');
+    } else {
+      parts.unshift('Nächster Termin: ' + ponyGroupOverviewDateLabel(date));
+    }
+    if (sub) sub.textContent = parts.join(' · ');
+    row.classList.add('pg-today-row');
+    row.closest('.pony-group-day-block')?.classList.add('pg-day-highlight');
   }
 }
 
@@ -26334,7 +26494,7 @@ function ponyGroupMovementHtml(movements) {
 
 /* ===== Ponygruppen · professionelle Gruppenübersicht & Export ===== */
 let activePonyGroupDetailView = 'attendance';
-let activePonyGroupEntryMode_ = 'documentation';
+let activePonyGroupEntryMode_ = 'summary';
 let ponyGroupFocusDate_ = '';
 const ponyGroupEditorDrafts_ = new Map();
 const PONY_GROUP_DRAFT_PREFIX_ = 'ponyTrackerGroupDraftV1:';
@@ -26904,7 +27064,7 @@ async function renderPonyGroupOverview() {
   });
 }
 
-async function openPonyGroupAppointment_(groupId, dateStr, fallbackOffset = 0) {
+async function openPonyGroupAppointment_(groupId, dateStr, fallbackOffset = 0, entryMode = 'content') {
   const group = PONY_GROUPS[groupId];
   if (!group || !ponyGroupMovementDateValid_(dateStr)) return;
   let slotDateStr = dateStr;
@@ -26927,6 +27087,10 @@ async function openPonyGroupAppointment_(groupId, dateStr, fallbackOffset = 0) {
   const offset = Number.isFinite(weeks) ? Math.floor(weeks / 8) : fallbackOffset;
   showScreen('ponyGroupsScreen');
   await openPonyGroup(groupId, offset, dateStr);
+  if (entryMode === 'attendance') {
+    if (activePonyGroupId === groupId) await setPonyGroupEntryMode_('attendance');
+    return;
+  }
   await setPonyGroupDetailView('content');
   if (activePonyGroupId !== groupId) return;
   const list = document.getElementById('ponyGroupAppointments');
@@ -26966,23 +27130,66 @@ function applyPonyGroupAppointmentViewMode() {
   const list = document.getElementById('ponyGroupAppointments');
   const rangeNav = document.getElementById('ponyGroupDocumentationRangeNav');
   if (!list) return;
-  const contentMode = false;
   if (rangeNav) rangeNav.hidden = activePonyGroupDetailView === 'overview';
 
   const appointments = [...list.querySelectorAll('.pony-group-appointment')];
   const target = appointments.find(item => item.dataset.date === ponyGroupFocusDate_) || appointments.find(item => item.classList.contains('focus-appointment')) || appointments[0] || null;
-  appointments.forEach(item => { item.style.display = item === target ? '' : 'none'; });
+  appointments.forEach(item => {
+    item.style.display = item === target ? '' : 'none';
+    item.dataset.currentAppointment = String(item === target);
+  });
   list.querySelectorAll('[data-pony-group-rubric]').forEach(section => {
-    section.hidden = section.dataset.ponyGroupRubric !== (contentMode ? 'content' : 'attendance');
+    section.hidden = section.dataset.ponyGroupRubric !== 'attendance';
   });
   const dateSelect = document.getElementById('ponyGroupDateSelect');
   if (target && dateSelect) dateSelect.value = target.dataset.slotDate;
+  const pastButton = document.getElementById('ponyGroupPreviousDates');
+  if (pastButton) pastButton.hidden = activePonyGroupDetailView !== 'attendance' ||
+    Array.from(dateSelect?.options || []).some(option => option.dataset.date < todayStr());
   if (target) {
     const head = target.querySelector('.pony-group-appointment-head');
     const editor = target.querySelector('.pony-group-appointment-editor');
     if (head) head.setAttribute('aria-expanded', 'true');
     if (editor) editor.style.display = 'block';
   }
+  updatePonyGroupTaskCards_(target);
+  const recent = document.getElementById('ponyGroupRecentEntries');
+  if (recent && activePonyGroupId) {
+    recent.innerHTML = ponyGroupRecentContentHtml(activePonyGroupId, target?.dataset.date || todayStr());
+    recent.querySelectorAll('[data-recent-group-date]').forEach(button => {
+      button.onclick = () => openPonyGroupAppointment_(activePonyGroupId, button.dataset.recentGroupDate, 0, 'attendance');
+    });
+  }
+}
+
+function updatePonyGroupTaskCards_(wrapper) {
+  const current = document.querySelector('#ponyGroupAppointments [data-current-appointment="true"]');
+  if (wrapper && current !== wrapper) return;
+  const attendanceButton = document.getElementById('ponyGroupTaskAttendance');
+  const contentButton = document.getElementById('ponyGroupTabToday');
+  const attendanceStatus = document.getElementById('ponyGroupAttendanceCardStatus');
+  const contentStatus = document.getElementById('ponyGroupContentCardStatus');
+  const contentTitle = document.getElementById('ponyGroupContentCardTitle');
+  const unavailable = !current || current.classList.contains('cancelled');
+  attendanceButton.disabled = contentButton.disabled = unavailable;
+  const savedContent = current?.dataset.contentSaved === 'true';
+  const attendanceDirty = current?.dataset.attendanceUnsaved === 'true';
+  const contentDirty = current?.dataset.contentDirty === 'true';
+  const total = Number(current?.dataset.childCount || 0);
+  const recorded = Number(current?.dataset.childRecorded || 0);
+  attendanceButton.dataset.complete = String(!unavailable && !attendanceDirty && total > 0 && recorded === total);
+  contentButton.dataset.complete = String(!unavailable && !contentDirty && savedContent);
+  contentTitle.textContent = savedContent ? 'Inhalte bearbeiten' : 'Inhalte dokumentieren';
+  if (unavailable) {
+    attendanceStatus.textContent = contentStatus.textContent = current ? 'Termin entfällt' : 'Kein Termin gewählt';
+    return;
+  }
+  attendanceStatus.textContent = attendanceDirty ? 'Noch nicht gespeichert'
+    : total === 0 ? 'Keine Kinder in der Liste'
+    : recorded === 0 ? 'Noch offen'
+    : recorded === total ? 'Gespeichert'
+    : `${recorded} von ${total} erfasst`;
+  contentStatus.textContent = contentDirty ? 'Noch nicht gespeichert' : savedContent ? 'Gespeichert' : 'Noch offen';
 }
 
 function applyPonyGroupEntryMode_(scrollToSection = false) {
@@ -27000,20 +27207,21 @@ function applyPonyGroupEntryMode_(scrollToSection = false) {
     attendanceButton.classList.toggle('selected', attendanceSelected);
     attendanceButton.setAttribute('aria-pressed', attendanceSelected ? 'true' : 'false');
   }
-  const attendance = documentation?.querySelector('.pg-attendance-optional');
-  if (attendance && activePonyGroupEntryMode_ === 'attendance') attendance.open = true;
-  if (scrollToSection && documentation) {
+  const appointment = documentation?.querySelector('[data-current-appointment="true"]');
+  const attendance = appointment?.querySelector('.pg-attendance-optional');
+  if (attendance && activePonyGroupEntryMode_ !== 'documentation') attendance.open = true;
+  if (scrollToSection && appointment) {
     const target = activePonyGroupEntryMode_ === 'attendance'
-      ? documentation.querySelector('.pg-attendance-optional')
-      : documentation.querySelector('.pg-activity');
+      ? attendance
+      : appointment.querySelector('.pg-activity');
     if (target) requestAnimationFrame(() => target.scrollIntoView({behavior:'smooth', block:'start'}));
   }
 }
 
 async function setPonyGroupEntryMode_(mode) {
-  activePonyGroupEntryMode_ = mode === 'attendance' ? 'attendance' : 'documentation';
+  activePonyGroupEntryMode_ = mode;
   await setPonyGroupDetailView('attendance');
-  applyPonyGroupEntryMode_(true);
+  if (mode !== 'summary') applyPonyGroupEntryMode_(true);
 }
 
 async function setPonyGroupDetailView(view) {
@@ -27029,8 +27237,12 @@ async function setPonyGroupDetailView(view) {
   const planning = document.getElementById('ponyGroupPlanningView');
   const planningTab = document.getElementById('ponyGroupTabPlanning');
   const taskChoices = document.getElementById('ponyGroupTaskChoices');
+  const recent = document.getElementById('ponyGroupRecentEntries');
+  const back = document.getElementById('ponyGroupTasksBack');
   if (planning) planning.hidden = !isPlanning;
   if (taskChoices) taskChoices.hidden = isOverview || isPlanning;
+  if (recent) recent.hidden = isOverview || isPlanning;
+  if (back) back.hidden = !isOverview && !isPlanning;
   const moreNav = document.getElementById('ponyGroupExtraNav');
   if (moreNav && isPlanning) moreNav.open = true;
 
@@ -27051,8 +27263,7 @@ async function setPonyGroupDetailView(view) {
   ].forEach(([tab, selected]) => {
     if (!tab) return;
     tab.classList.toggle('selected', !!selected);
-    if (tab.id === 'ponyGroupTabToday' || tab.id === 'ponyGroupTaskAttendance') tab.setAttribute('aria-pressed', selected ? 'true' : 'false');
-    else tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+    tab.setAttribute('aria-pressed', selected ? 'true' : 'false');
   });
 
   if (isPlanning) {
@@ -27415,6 +27626,9 @@ async function renderPonyGroupLeadTodos() {
 
 function closePonyGroupRosterPanel() {
   activePonyGroupRosterId = null;
+  ponyGroupRosterReturn_ = null;
+  const editorBack = document.getElementById('ponyGroupRosterEditorBackBtn');
+  if (editorBack) editorBack.textContent = 'Personenlisten';
 
   const panel = document.getElementById('ponyGroupRosterPanel');
   const overview = document.getElementById('ponyGroupsOverview');
@@ -27430,6 +27644,7 @@ function closePonyGroupRosterPanel() {
 }
 
 let activePonyGroupRosterId = null;
+let ponyGroupRosterReturn_ = null;
 
 
 function ponyGroupRosterCounts(roster) {
@@ -27758,19 +27973,18 @@ function ponyGroupJournalSync_(wrapper) {
   const view = wrapper.querySelector('.pg-journal');
   if (!view) return;
   let present = 0, all = 0, open = 0;
+  const missing = {absent:[], excused:[]};
   view.querySelectorAll('.pg-person-row').forEach(row => {
     const id = row.dataset.childId;
     const orig = [...wrapper.querySelectorAll('.pony-group-attendance-row')].find(x => x.dataset.childId === id);
     const selected = orig?.querySelector('.pony-group-attendance-status-btn.selected');
     const state = selected?.dataset.status || 'open';
     if (row.dataset.personType !== 'helper') { all++; if (state === 'present') present++; if (state === 'open') open++; }
+    if (missing[state]) missing[state].push(row.dataset.personName);
     row.dataset.state = state;
-    const btn = row.querySelector('.pg-presence-btn');
-    if (btn) {
-      btn.textContent = state === 'present' ? '✓ Da' : state === 'excused' ? 'Entsch.' : state === 'absent' ? 'Fehlt' : '○ Offen';
-      btn.setAttribute('aria-pressed', state === 'present' ? 'true' : 'false');
-      btn.setAttribute('aria-label', `${row.dataset.personName}: ${state === 'present' ? 'anwesend' : state === 'excused' ? 'entschuldigt' : state === 'absent' ? 'fehlt' : 'noch offen'}`);
-    }
+    row.querySelectorAll('.pg-person-status button').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.state === state));
+    });
     const assigned = [...(wrapper.querySelectorAll('.pony-group-assignment-row'))]
       .find(x => x.dataset.childId === id);
     const selectedPonyIds = assigned ? [...assigned.querySelectorAll('.pony-group-assignment-chip.selected')].map(x => String(x.dataset.ponyId)) : [];
@@ -27792,6 +28006,16 @@ function ponyGroupJournalSync_(wrapper) {
   });
   const count = view.querySelector('.pg-count');
   if (count) count.textContent = all ? `${present} von ${all} Kindern da${open ? ` · ${open} offen` : ''}` : 'Keine Kinder';
+  const absent = view.querySelector('.pg-absent-names');
+  const excused = view.querySelector('.pg-excused-names');
+  if (absent) {
+    absent.hidden = !missing.absent.length;
+    absent.textContent = 'Fehlt: ' + missing.absent.join(', ');
+  }
+  if (excused) {
+    excused.hidden = !missing.excused.length;
+    excused.textContent = 'Entschuldigt: ' + missing.excused.join(', ');
+  }
 }
 
 function ponyGroupBuildJournal_(wrapper, roster, group, dateStr, hasSavedContent = false, hasSavedAppointment = false) {
@@ -27816,9 +28040,10 @@ function ponyGroupBuildJournal_(wrapper, roster, group, dateStr, hasSavedContent
       <div class="pg-activity-fields"></div>
     </section>
     <details class="pg-attendance-optional">
-      <summary><span>Anwesenheit &amp; Ponyzuordnung</span><small>optional</small></summary>
+      <summary><span>Anwesenheit &amp; Ponyeinteilung</span></summary>
       <section class="pg-journal-section pg-people">
-        <div class="pg-section-title"><strong>Personen</strong><span class="pg-count">–</span></div>
+        <div class="pg-section-title"><strong>Anwesenheit</strong><span class="pg-count">–</span></div>
+        <div class="pg-attendance-overview" aria-live="polite"><p class="pg-absent-names" hidden></p><p class="pg-excused-names" hidden></p></div>
         <div class="pg-list">
         ${people.length ? people.map((p,index)=>{
           const childId=escapeHtml(String(p.id));
@@ -27826,13 +28051,17 @@ function ponyGroupBuildJournal_(wrapper, roster, group, dateStr, hasSavedContent
           const last=!isHelper ? ponyGroupLastPonyAssignment(group.id, String(p.id), dateStr) : null;
           return `${isHelper && (index === 0 || people[index-1].type !== 'helper') ? '<div class="pg-list-separator">Helfer:innen</div>' : ''}
             <div class="pg-person-row${isHelper?' is-helper':''}" data-child-id="${childId}" data-person-type="${isHelper?'helper':'child'}" data-person-name="${escapeHtml(p.name)}">
-              <div class="pg-person-name"><strong>${escapeHtml(p.name)}</strong>${p.needs?`<details class="pg-person-note"><summary>Hinweis</summary><span>${escapeHtml(p.needs)}</span></details>`:''}</div>
-              <div class="pg-person-status"><button type="button" class="pg-presence-btn">○ Offen</button><details class="pg-status-menu"><summary aria-label="Weitere Anwesenheitsstatus für ${escapeHtml(p.name)}">···</summary><div class="pg-status-menu-choices"><button type="button" data-state="excused">Entschuldigt</button><button type="button" data-state="absent">Fehlt</button><button type="button" data-state="open">Zurück auf offen</button></div></details></div>
+              <div class="pg-person-name"><strong>${escapeHtml(p.name)}</strong><small class="pg-person-open">Noch offen</small>${!isHelper?`<button type="button" class="pony-group-child-history-btn pg-people-link" data-child-id="${childId}">Verlauf</button>`:''}${p.needs?`<details class="pg-person-note"><summary>Hinweis</summary><span>${escapeHtml(p.needs)}</span></details>`:''}</div>
+              <div class="pg-person-status" role="group" aria-label="Anwesenheit für ${escapeHtml(p.name)}">
+                <button type="button" data-state="present" aria-pressed="false">Da</button>
+                <button type="button" data-state="absent" aria-pressed="false">Fehlt</button>
+                <button type="button" data-state="excused" aria-pressed="false">Entschuldigt</button>
+              </div>
               ${!isHelper ? `<details class="pg-pony-picker"><summary><span class="pg-pony-summary-text">+ Pony</span><span aria-hidden="true">⌄</span></summary><div class="pg-pony-options">${ponies.map(pony=>`<button type="button" class="pg-pony-choice" data-pony-id="${escapeHtml(String(pony.id))}" aria-pressed="false">${escapeHtml(pony.name)}</button>`).join('')}</div>${last?`<small>Letztes Mal: ${escapeHtml(ponyGroupPonyNames(last.ponyIds).join(' + '))}</small>`:''}</details>` : `<span class="pg-helper-note">Helfer:in</span>`}
             </div>`;
         }).join('') : '<p class="pg-muted">Keine Personen hinterlegt. Das ist für den Inhaltseintrag nicht nötig.</p>'}
         </div>
-        <div class="pg-footer">${roster.some(p=>p.type === 'child') ? '<button type="button" class="pg-all-present">Alle Kinder da</button>' : ''}<div class="pg-savefeedback" aria-live="polite"></div></div>
+        <div class="pg-footer">${roster.some(p=>p.type === 'child') ? '<button type="button" class="pg-all-present">Alle Kinder da</button>' : ''}<button type="button" class="pg-people-link pg-attendance-retry" hidden>Anwesenheit speichern</button><div class="pg-savefeedback" aria-live="polite"></div></div>
       </section>
     </details>
     <details class="pg-extra-details"><summary>Mehr zum Termin</summary><div class="pg-extra-body"></div></details>
@@ -27877,15 +28106,16 @@ function ponyGroupBuildJournal_(wrapper, roster, group, dateStr, hasSavedContent
   if (saved) fields.appendChild(saved);
   const meta = extraSection.querySelector('.pony-group-entry-meta');
   if (meta) fields.appendChild(meta);
+  const nextTime = extraSection.querySelector('.pony-group-next-workflow');
+  if (nextTime) fields.appendChild(nextTime);
   const more = journal.querySelector('.pg-extra-body');
+  const peopleSection = journal.querySelector('.pg-people');
   const note = attendanceBox.querySelector('.pony-group-attendance-note-wrap');
-  if (note) more.appendChild(note);
+  if (note) peopleSection.appendChild(note);
   const free = ponyBox.querySelector('.pony-group-free-row');
-  if (free) more.appendChild(free);
-  for (const sel of ['.pony-group-next-workflow','.pony-group-extra-activities']) {
-    const part = extraSection.querySelector(sel);
-    if (part) more.appendChild(part);
-  }
+  if (free) peopleSection.appendChild(free);
+  const extraActivity = extraSection.querySelector('.pony-group-extra-activities');
+  if (extraActivity) more.appendChild(extraActivity);
   const schedule = wrapper.querySelector('.pony-group-schedule-box');
   if (schedule) more.appendChild(schedule);
   const attendanceFeedback = attendanceBox.querySelector('.pony-group-attendance-status');
@@ -27897,24 +28127,10 @@ function ponyGroupBuildJournal_(wrapper, roster, group, dateStr, hasSavedContent
   const originAssignment = id => [...wrapper.querySelectorAll('.pony-group-assignment-row')].find(el=>el.dataset.childId===id);
   journal.querySelectorAll('.pg-person-row').forEach(row => {
     const id = row.dataset.childId;
-    row.querySelector('.pg-presence-btn').onclick = () => {
-      const source=originRow(id);
-      const currentlyPresent=!!source?.querySelector('.pony-group-attendance-status-btn.present.selected');
-      const sourceButton=source?.querySelector('.pony-group-attendance-status-btn.present');
-      if (sourceButton) sourceButton.click();
-      ponyGroupJournalSync_(wrapper);
-    };
-    row.querySelectorAll('.pg-status-menu button').forEach(button=>{
+    row.querySelectorAll('.pg-person-status button').forEach(button=>{
       button.onclick=()=>{
         const source=originRow(id);
-        const desired=button.dataset.state;
-        const selected=source?.querySelector('.pony-group-attendance-status-btn.selected')?.dataset.status || 'open';
-        if (desired !== selected) {
-          const control = source?.querySelector(`.pony-group-attendance-status-btn[data-status="${desired}"]`);
-          if (control) control.click();
-          else if (desired === 'open') source?.querySelector('.pony-group-attendance-status-btn.selected')?.click();
-        }
-        row.querySelector('.pg-status-menu').open=false;
+        source?.querySelector(`.pony-group-attendance-status-btn[data-status="${button.dataset.state}"]`)?.click();
         ponyGroupJournalSync_(wrapper);
       };
     });
@@ -28004,7 +28220,7 @@ async function renderPonyGroupAppointments() {
   const dateSelect = document.getElementById('ponyGroupDateSelect');
   if (dateSelect) {
     dateSelect.innerHTML = appointments.slice().sort((a, b) => a.actualDateStr.localeCompare(b.actualDateStr)).map(item =>
-      `<option value="${escapeHtml(item.slotDateStr)}" data-date="${escapeHtml(item.actualDateStr)}">${escapeHtml(ponyGroupOverviewDateLabel(item.actualDateStr))}${item.cancelled ? ' · entfällt' : ''}</option>`
+      `<option value="${escapeHtml(item.slotDateStr)}" data-date="${escapeHtml(item.actualDateStr)}">${item.actualDateStr === todayDateStr ? 'Heute · ' : ''}${escapeHtml(ponyGroupOverviewDateLabel(item.actualDateStr))}${item.cancelled ? ' · entfällt' : ''}</option>`
     ).join('');
   }
 
@@ -28042,7 +28258,6 @@ async function renderPonyGroupAppointments() {
     const hasContent = !!(entry && (entry.text || entry.wishes)) || contentTags.length > 0;
     const dateChanged = actualDateStr !== slotDateStr;
     const isFocus = slotDateStr === focusSlotDateStr;
-    const recentContentHtml = ponyGroupRecentContentHtml(group.id, actualDateStr);
 
     const previewParts = [];
     if (cancelled) {
@@ -28086,6 +28301,9 @@ async function renderPonyGroupAppointments() {
 
     wrapper.dataset.date = actualDateStr;
     wrapper.dataset.slotDate = slotDateStr;
+    wrapper.dataset.contentSaved = String(hasContent);
+    wrapper.dataset.childCount = String(childRoster.length);
+    wrapper.dataset.childRecorded = String(childRoster.filter(person => attendanceStatuses[String(person.id)]).length);
     wrapper.dataset.draftOwner = ponyGroupEditorOwner_();
     wrapper.dataset.baseContent = JSON.stringify(await storageGet(ponyGroupStorageKey(group.id, actualDateStr)));
     wrapper.dataset.baseAttendance = JSON.stringify(await storageGet(ponyGroupAttendanceKey(group.id, actualDateStr)));
@@ -28147,8 +28365,6 @@ async function renderPonyGroupAppointments() {
               <span class="pony-group-workflow-step">3</span>
               <div><strong>Aktivität auswählen</strong><small>Passend zu ${escapeHtml(group.day)}</small></div>
             </div>
-
-            ${recentContentHtml ? `<section class="pony-group-previous-content" aria-label="Die letzten Male">${recentContentHtml}</section>` : ''}
 
             <div class="pony-group-content-tags primary">
               ${ponyGroupContentTagsFor_(group).map(tag => `<button type="button" class="pony-group-content-tag${contentTags.includes(tag) ? ' selected' : ''}" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`).join('')}
@@ -28281,12 +28497,14 @@ async function renderPonyGroupAppointments() {
       const attendanceStatus = wrapper.querySelector('.pony-group-attendance-status');
       const contentTagButtons = [...wrapper.querySelectorAll('.pony-group-content-tag')];
       const assignmentStatus = wrapper.querySelector('.pony-group-assignment-status');
+      const attendanceRetry = wrapper.querySelector('.pg-attendance-retry');
       const markContentDirty = () => {
         wrapper.dataset.editRevision = String((Number(wrapper.dataset.editRevision) || 0) + 1);
         wrapper.dataset.contentDirty = 'true';
         setPonyGroupJournalState_(wrapper, 'unsaved', 'Nicht gespeichert');
         showSaveStatus(status, 'pending', 'Noch nicht gespeichert.');
         rememberPonyGroupEditorDraft_(wrapper, group.id);
+        updatePonyGroupTaskCards_(wrapper);
       };
       textarea.oninput = markContentDirty;
       wishesTextarea.oninput = markContentDirty;
@@ -28296,6 +28514,8 @@ async function renderPonyGroupAppointments() {
         wrapper.dataset.attendanceUnsaved = 'true';
         setPonyGroupJournalState_(wrapper, 'unsaved', 'Nicht gespeichert');
         rememberPonyGroupEditorDraft_(wrapper, group.id);
+        if (attendanceRetry) attendanceRetry.hidden = false;
+        updatePonyGroupTaskCards_(wrapper);
         showSaveStatus(attendanceStatus, 'pending', 'Besonderheit noch nicht gespeichert.');
       };
       const getAttendanceStateFromDom = () => {
@@ -28480,7 +28700,6 @@ async function renderPonyGroupAppointments() {
           storePonyGroupEditorDraft_(group.id, actualDateStr, draft);
         }
         wrapper.dataset.attendanceUnsaved = 'false';
-        wrapper.dataset.contentDirty = 'false';
         await renderPonyGroupAppointments();
       };
 
@@ -28493,6 +28712,8 @@ async function renderPonyGroupAppointments() {
         showSaveStatus(statusTarget, 'saving', 'Speichert …');
         setPonyGroupJournalState_(wrapper, 'saving', 'Speichert …');
         wrapper.dataset.attendanceUnsaved = 'true';
+        if (attendanceRetry) attendanceRetry.hidden = true;
+        updatePonyGroupTaskCards_(wrapper);
         rememberPonyGroupEditorDraft_(wrapper, group.id);
 
         const ok = await savePonyGroupAttendance(
@@ -28504,6 +28725,9 @@ async function renderPonyGroupAppointments() {
         );
 
         if (!ok) {
+          if (revision !== attendanceRevision) return false;
+          if (attendanceRetry) attendanceRetry.hidden = false;
+          updatePonyGroupTaskCards_(wrapper);
           setPonyGroupJournalState_(wrapper, 'error', 'Nicht gespeichert');
           showSaveStatus(statusTarget, 'error', 'Nicht gespeichert — Verbindung prüfen.');
           return false;
@@ -28512,6 +28736,8 @@ async function renderPonyGroupAppointments() {
         wrapper.dataset.baseAttendance = JSON.stringify(ponyGroupRawValue_(ponyGroupAttendanceKey(group.id, actualDateStr)));
         if (revision !== attendanceRevision) return true;
         wrapper.dataset.attendanceUnsaved = 'false';
+        wrapper.dataset.childRecorded = String(childRoster.filter(person => state[String(person.id)]).length);
+        updatePonyGroupTaskCards_(wrapper);
         if (wrapper.dataset.contentDirty === 'true') rememberPonyGroupEditorDraft_(wrapper, group.id);
         else removePonyGroupEditorDraft_(group.id, actualDateStr);
         updateAttendanceSummary();
@@ -28521,6 +28747,7 @@ async function renderPonyGroupAppointments() {
         showActionToast(successText, undoSnapshot ? (() => restoreAttendanceSnapshot(undoSnapshot)) : null);
         return true;
       };
+      if (attendanceRetry) attendanceRetry.onclick = () => saveAttendanceFromDom('Anwesenheit gespeichert');
 
       wrapper.querySelectorAll('.pony-group-child-history-btn').forEach(historyBtn => {
         historyBtn.onclick = () => {
@@ -28647,13 +28874,12 @@ async function renderPonyGroupAppointments() {
         }
 
         const revision = wrapper.dataset.editRevision;
-        const attendanceAtSave = attendanceRevision;
+        const alreadySaved = wrapper.dataset.contentSaved === 'true';
         const btn = wrapper.querySelector('.pony-group-save');
         btn.disabled = true;
         setPonyGroupJournalState_(wrapper, 'saving', 'Speichert …');
         showSaveStatus(status, 'saving', 'Speichert …');
-        const ok = await savePonyGroupSession_(group.id, actualDateStr, text, tags, wishes,
-          getAttendanceStateFromDom(), wrapper.querySelector('.pony-group-attendance-note')?.value || '', getPonyAssignmentStateFromDom(), ponyGroupEditBases_(wrapper), getFreePonyIdsFromDom());
+        const ok = await savePonyGroupEntry(group.id, actualDateStr, text, tags, wishes, ponyGroupEditBases_(wrapper));
         btn.disabled = false;
 
         if (!ok) {
@@ -28663,26 +28889,27 @@ async function renderPonyGroupAppointments() {
         }
 
         wrapper.dataset.baseContent = JSON.stringify(ponyGroupRawValue_(ponyGroupStorageKey(group.id, actualDateStr)));
-        wrapper.dataset.baseAttendance = JSON.stringify(ponyGroupRawValue_(ponyGroupAttendanceKey(group.id, actualDateStr)));
-        if (wrapper.dataset.editRevision !== revision || attendanceRevision !== attendanceAtSave) {
+        wrapper.dataset.contentSaved = 'true';
+        if (wrapper.dataset.editRevision !== revision) {
           rememberPonyGroupEditorDraft_(wrapper, group.id);
           setPonyGroupJournalState_(wrapper, 'unsaved', 'Nicht gespeichert');
           showSaveStatus(status, 'pending', 'Ein Teil ist gespeichert. Die neuesten Änderungen noch speichern.');
           return;
         }
-        const successText = hasContent ? 'Änderungen gespeichert' : 'Gespeichert';
+        const successText = alreadySaved ? 'Änderungen gespeichert' : 'Gespeichert';
         setPonyGroupJournalState_(wrapper, 'saved', 'Gespeichert');
         showSaveStatus(status, 'ok', successText);
         wrapper.dataset.contentDirty = 'false';
-        wrapper.dataset.attendanceUnsaved = 'false';
-        removePonyGroupEditorDraft_(group.id, actualDateStr);
-        const savedSession = await getPonyGroupEntry(group.id, actualDateStr);
+        if (wrapper.dataset.attendanceUnsaved === 'true') rememberPonyGroupEditorDraft_(wrapper, group.id);
+        else removePonyGroupEditorDraft_(group.id, actualDateStr);
         showActionToast(successText);
-        await renderPonyGroupAppointments();
-        const refreshed = [...document.querySelectorAll('#ponyGroupAppointments .pony-group-appointment')]
-          .find(item => item.dataset.date === actualDateStr);
-        const refreshedStatus = refreshed?.querySelector('.pony-group-save-status');
-        if (refreshedStatus) showSaveStatus(refreshedStatus, 'ok', successText);
+        updatePonyGroupTaskCards_(wrapper);
+        if (activePonyGroupId === group.id && wrapper.dataset.currentAppointment === 'true' &&
+            wrapper.isConnected && activePonyGroupEntryMode_ === 'documentation') {
+          await setPonyGroupEntryMode_('summary');
+          await renderPonyGroupAppointments();
+          document.getElementById('ponyGroupTabToday').focus({preventScroll:true});
+        }
       };
 
       const deleteBtn = wrapper.querySelector('.pony-group-delete');
@@ -28695,8 +28922,10 @@ async function renderPonyGroupAppointments() {
             return;
           }
           wrapper.dataset.contentDirty = 'false';
-          wrapper.dataset.attendanceUnsaved = 'false';
-          removePonyGroupEditorDraft_(group.id, actualDateStr);
+          if (wrapper.dataset.attendanceUnsaved === 'true') {
+            wrapper.dataset.baseContent = JSON.stringify(ponyGroupRawValue_(ponyGroupStorageKey(group.id, actualDateStr)));
+            rememberPonyGroupEditorDraft_(wrapper, group.id);
+          } else removePonyGroupEditorDraft_(group.id, actualDateStr);
           await renderPonyGroupAppointments();
         };
       }
@@ -28728,6 +28957,7 @@ async function renderPonyGroupAppointments() {
         });
         if (draft.attendanceUnsaved && draft.statusById && typeof draft.statusById === 'object') {
           wrapper.dataset.attendanceUnsaved = 'true';
+          if (attendanceRetry) attendanceRetry.hidden = false;
           wrapper.querySelectorAll('.pony-group-attendance-row').forEach(row => {
             const selected = draft.statusById[row.dataset.childId];
             row.querySelectorAll('.pony-group-attendance-status-btn').forEach(button => {
@@ -28771,7 +29001,12 @@ async function openPonyGroup(groupId, rangeOffset = 0, focusDateStr = '') {
   document.getElementById('ponyGroupDetailTitle').textContent = group.title;
   document.getElementById('ponyGroupDetailTime').textContent = group.time || '';
 
-  activePonyGroupEntryMode_ = 'documentation';
+  activePonyGroupEntryMode_ = 'summary';
+  const extraNav = document.getElementById('ponyGroupExtraNav');
+  if (extraNav) extraNav.open = false;
+  const rosterButton = document.getElementById('ponyGroupCurrentRoster');
+  if (rosterButton) rosterButton.hidden = getRole() !== 'pferdeteam' || !getTeamToken() ||
+    !keyVisibleInCurrentScope_(ponyGroupRosterKey(groupId));
   await renderPonyGroupAppointments();
   await setPonyGroupDetailView('attendance');
 }
@@ -28789,6 +29024,7 @@ function closePonyGroupDetail() {
   const leadEntry = document.getElementById('ponyGroupLeadInlineEntry');
   if (rosterEntry) rosterEntry.style.display = getRole() === 'pferdeteam' ? 'block' : 'none';
   if (leadEntry) leadEntry.style.display = isPonyGroupLead() ? 'block' : 'none';
+  renderPonyGroupOverviewHighlight_();
 }
 
 document.querySelectorAll('.pony-group-row').forEach(btn => {
@@ -28803,6 +29039,14 @@ const ponyGroupDocumentationChoice = document.getElementById('ponyGroupTabToday'
 if (ponyGroupDocumentationChoice) ponyGroupDocumentationChoice.onclick = () => setPonyGroupEntryMode_('documentation');
 const ponyGroupAttendanceChoice = document.getElementById('ponyGroupTaskAttendance');
 if (ponyGroupAttendanceChoice) ponyGroupAttendanceChoice.onclick = () => setPonyGroupEntryMode_('attendance');
+document.getElementById('ponyGroupTasksBack').onclick = () => setPonyGroupEntryMode_('summary');
+document.getElementById('ponyGroupPreviousDates').onclick = async () => {
+  ponyGroupRangeOffset = -1;
+  ponyGroupFocusDate_ = '';
+  await setPonyGroupEntryMode_('summary');
+  await renderPonyGroupAppointments();
+  document.getElementById('ponyGroupDateSelect').focus();
+};
 
 const ponyGroupOverviewPeriodEl = document.getElementById('ponyGroupOverviewPeriod');
 function syncPonyGroupOverviewCustomRange() {
@@ -28842,6 +29086,7 @@ document.getElementById('ponyGroupDateSelect').onchange = event => {
   if (!selected) return;
   ponyGroupFocusDate_ = selected.dataset.date;
   applyPonyGroupAppointmentViewMode();
+  applyPonyGroupEntryMode_();
   if (activePonyGroupDetailView === 'planning' && window.StallPonyPlanner) window.StallPonyPlanner.render();
 };
 
@@ -30114,6 +30359,8 @@ document.getElementById('ponyGroupRosterOpenBtn').onclick = async () => {
 
   closePonyGroupDetail();
   activePonyGroupRosterId = null;
+  ponyGroupRosterReturn_ = null;
+  document.getElementById('ponyGroupRosterEditorBackBtn').textContent = 'Personenlisten';
   document.getElementById('ponyGroupsOverview').style.display = 'none';
   document.getElementById('ponyGroupRosterInlineEntry').style.display = 'none';
   const leadEntry = document.getElementById('ponyGroupLeadInlineEntry');
@@ -30122,11 +30369,27 @@ document.getElementById('ponyGroupRosterOpenBtn').onclick = async () => {
   await renderPonyGroupRosterManager();
 };
 
-document.getElementById('ponyGroupRosterBackBtn').onclick = () => {
-  closePonyGroupRosterPanel();
+document.getElementById('ponyGroupCurrentRoster').onclick = async () => {
+  const groupId = activePonyGroupId;
+  if (!groupId || getRole() !== 'pferdeteam' || !getTeamToken() ||
+      !keyVisibleInCurrentScope_(ponyGroupRosterKey(groupId))) return;
+  const date = document.getElementById('ponyGroupDateSelect').selectedOptions[0]?.dataset.date || '';
+  const target = {groupId, offset:ponyGroupRangeOffset, date};
+  await document.getElementById('ponyGroupRosterOpenBtn').onclick();
+  ponyGroupRosterReturn_ = target;
+  await openPonyGroupRosterEditor(groupId);
+  document.getElementById('ponyGroupRosterEditorBackBtn').textContent = 'Zur Gruppe';
 };
 
+async function returnFromPonyGroupRoster_() {
+  const target = ponyGroupRosterReturn_;
+  closePonyGroupRosterPanel();
+  if (target) await openPonyGroup(target.groupId, target.offset, target.date);
+}
+document.getElementById('ponyGroupRosterBackBtn').onclick = returnFromPonyGroupRoster_;
+
 document.getElementById('ponyGroupRosterEditorBackBtn').onclick = async () => {
+  if (ponyGroupRosterReturn_) return await returnFromPonyGroupRoster_();
   activePonyGroupRosterId = null;
   await renderPonyGroupRosterManager();
 };
