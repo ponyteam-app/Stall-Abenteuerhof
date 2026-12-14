@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<!-- Standalone-Ausgabe der optimierten App-Version 1.25.85. -->
+<!-- Standalone-Ausgabe der optimierten App-Version 1.25.86. -->
 <style>
  .home-personal-inbox{margin:10px 0 18px;padding:13px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
 .home-personal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -24,9 +24,9 @@
 <title>Stall Abenteuerhof</title>
 
 
-<link rel="icon" type="image/png" href="icon-192.png?v=1.25.85">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1.25.85">
-<link rel="manifest" href="manifest.webmanifest?v=1.25.85">
+<link rel="icon" type="image/png" href="icon-192.png?v=1.25.86">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1.25.86">
+<link rel="manifest" href="manifest.webmanifest?v=1.25.86">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -8290,6 +8290,7 @@
   .pg-child-contact { overflow-wrap:anywhere; }
   .pg-child-contact .pg-contact-call { margin-inline-start:0; }
   .pg-child-contact .pg-contact-notes { white-space:pre-wrap; }
+  .pony-group-child-history-sheet .pg-child-contact { padding:10px 12px; border:1px solid var(--border); border-radius:12px; }
   .pony-group-roster-child .pg-child-contact summary { cursor:pointer; padding-block:8px; }
   @media (max-width:520px) {
     #ponyGroupNupianImport .pony-group-roster-add-grid { grid-template-columns:minmax(0,1fr); }
@@ -11964,7 +11965,7 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
 <div class="topbar">
   <div class="topbar-inner">
     <div class="topbar-brand-row">
-      <img class="topbar-logo" src="./icon-192.png?v=1.25.85" alt="Abenteuerhof Freiburg">
+      <img class="topbar-logo" src="./icon-192.png?v=1.25.86" alt="Abenteuerhof Freiburg">
       <div class="topbar-brand-copy">
         <div class="eyebrow">ABENTEUERHOF FREIBURG</div>
         <button type="button" class="brand-home-btn" id="brandHomeBtn" aria-label="Zur Startseite">Stall Abenteuerhof</button>
@@ -12920,6 +12921,8 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
   <div class="detail-sub" id="changelogVersionLabel">Stall Abenteuerhof · Version 1.25.11 · 24.10.2026</div>
 
   <div class="card changelog-card">
+    <div class="changelog-version">Version 1.25.86</div>
+    <p>In der Anwesenheitsliste stehen „Anrufen“ sowie „Kontakt &amp; Verlauf“ direkt beim Kind. „Letztes Mal“ steht über dem Termin. Nach dem Speichern zeigt die App, wie viele Kinder da waren und ob noch synchronisiert wird.</p>
     <div class="changelog-version">Version 1.25.85</div>
     <p>Nupian-Listen übernehmen Fotoerlaubnis und sonstige Anmerkungen. Das berechtigte Pferdeteam findet sie zusammen mit der Telefonnummer beim Kind.</p>
     <div class="changelog-version">Version 1.25.84</div>
@@ -16750,7 +16753,7 @@ function updateThemePresetSelection(colors) {
 }
 
 
-const STALL_APP_VERSION = '1.25.85';
+const STALL_APP_VERSION = '1.25.86';
 const STALL_APP_VERSION_DATE = "14.12.2026";
 (function syncVersionLabels_() {
   const versionText = `Version ${STALL_APP_VERSION} · ${STALL_APP_VERSION_DATE}`;
@@ -25278,6 +25281,7 @@ function ensurePonyGroupChildHistoryModal() {
         </div>
         <button type="button" class="pony-group-child-history-close" data-history-close="1" aria-label="Schließen">×</button>
       </div>
+      <div id="ponyGroupChildHistoryContact" class="pg-child-contact" hidden></div>
       <div class="pony-group-child-history-summary" id="ponyGroupChildHistorySummary"></div>
       <div class="pony-group-child-history-filters" role="group" aria-label="Verlauf filtern">
         <button type="button" class="pony-group-child-history-filter selected" data-history-filter="all">Alle</button>
@@ -25339,11 +25343,9 @@ function openPonyGroupChildHistory(groupId, childId, childName, absenceDates = n
   if (lastWithPony) summary.push(`<span>zuletzt ${escapeHtml(lastWithPony.ponyNames.join(' + '))}</span>`);
   modal.querySelector('#ponyGroupChildHistorySummary').innerHTML = summary.join('');
   const contact = ponyGroupContactsFromCache_(groupId)[childId];
-  const contactArea = document.createElement('div');
-  contactArea.className = 'pg-child-contact';
+  const contactArea = modal.querySelector('#ponyGroupChildHistoryContact');
   contactArea.innerHTML = ponyGroupChildContactHtml_(contact, childName, todayStr());
-  const summaryArea = modal.querySelector('#ponyGroupChildHistorySummary');
-  if (contactArea.textContent) summaryArea.prepend(contactArea);
+  contactArea.hidden = !contactArea.textContent;
 
   const statusLabel = { present:'Da', excused:'Entschuldigt', absent:'Fehlt' };
   const list = modal.querySelector('#ponyGroupChildHistoryList');
@@ -26669,7 +26671,7 @@ function ponyGroupRecentContentHtml(groupId, beforeDateStr) {
 
   return `
     <div class="pony-group-recent-box">
-      <div class="pony-group-recent-title">Was wir zuletzt gemacht haben</div>
+      <div class="pony-group-recent-title">Letztes Mal</div>
       ${rows[0] || '<p class="pg-muted">Für diese Gruppe gibt es noch keine früheren Einträge.</p>'}
       ${rows.length > 1 ? `<details class="pg-earlier-contents"><summary>Weitere Termine</summary>${rows.slice(1).join('')}</details>` : ''}
     </div>`;
@@ -27932,8 +27934,7 @@ async function setPonyGroupDetailView(view) {
   if (taskChoices) taskChoices.hidden = !isDaily;
   if (recent) {
     recent.hidden = !isDaily;
-    if (isDaily && activePonyGroupEntryMode_ === 'documentation') documentation.before(recent);
-    else documentation.after(recent);
+    if (isDaily) documentation.before(recent);
   }
   if (back) back.hidden = isDaily;
   const moreNav = document.getElementById('ponyGroupExtraNav');
@@ -28999,10 +29000,11 @@ function ponyGroupBuildJournal_(wrapper, roster, group, dateStr, hasSavedContent
         ${people.length ? people.map((p,index)=>{
           const childId=escapeHtml(String(p.id));
           const isHelper=p.type === 'helper';
+          const contact = isHelper ? null : contacts[p.id];
           const last=!isHelper ? ponyGroupLastPonyAssignment(group.id, String(p.id), dateStr, attendanceHistory) : null;
           return `${isHelper && (index === 0 || people[index-1].type !== 'helper') ? '<div class="pg-list-separator">Helfer:innen</div>' : ''}
             <div class="pg-person-row${isHelper?' is-helper':''}" data-child-id="${childId}" data-person-type="${isHelper?'helper':'child'}" data-person-name="${escapeHtml(p.name)}">
-              <div class="pg-person-name"><strong>${escapeHtml(p.name)}</strong><small class="pg-person-state" hidden></small>${!isHelper?`<div class="pg-person-actions"><button type="button" class="pony-group-child-history-btn pg-people-link" data-child-id="${childId}">Verlauf</button>${ponyContactCallLink_(contacts[p.id], p.name)}</div>`:''}${p.needs?`<details class="pg-person-note"><summary>Hinweis</summary><span>${escapeHtml(p.needs)}</span></details>`:''}</div>
+              <div class="pg-person-name"><strong>${escapeHtml(p.name)}</strong><small class="pg-person-state" hidden></small>${!isHelper?`<div class="pg-person-actions">${ponyContactCallLink_(contact, p.name)}<button type="button" class="pony-group-child-history-btn pg-people-link" data-child-id="${childId}">${contact ? 'Kontakt &amp; Verlauf' : 'Verlauf'}</button></div>`:''}${p.needs?`<details class="pg-person-note"><summary>Hinweis</summary><span>${escapeHtml(p.needs)}</span></details>`:''}</div>
               <div class="pg-person-status">
                 <label class="pg-check"><input type="checkbox" aria-label="${escapeHtml(p.name)} ist am ${escapeHtml(ponyGroupAttendanceDateLabel(dateStr))} da"></label>
               </div>
@@ -29695,17 +29697,20 @@ async function renderPonyGroupAppointments() {
         applyPonyGroupAttendanceState_(wrapper, state);
         wrapper.dataset.attendanceUnsaved = 'false';
         wrapper.dataset.childRecorded = String(childRoster.filter(person => state[String(person.id)]).length);
-        wrapper.dataset.childPresent = String(childRoster.filter(person => state[String(person.id)] === 'present').length);
+        const presentCount = childRoster.filter(person => state[String(person.id)] === 'present').length;
+        wrapper.dataset.childPresent = String(presentCount);
         updatePonyGroupTaskCards_(wrapper);
         if (wrapper.dataset.contentDirty === 'true') rememberPonyGroupEditorDraft_(wrapper, group.id);
         else removePonyGroupEditorDraft_(group.id, actualDateStr);
         updateAttendanceSummary();
-        const pending = recordsAwaitingSync_(ponyGroupAttendanceKey(group.id, actualDateStr));
-        const successText = pending ? 'Anwesenheit lokal gespeichert. Wird noch übertragen.' : 'Anwesenheit gespeichert';
+        const attendanceKey = ponyGroupAttendanceKey(group.id, actualDateStr);
+        const countLabel = childRoster.length ? ` · ${presentCount} von ${childRoster.length} da` : '';
+        const confirmedText = `Anwesenheit gespeichert${countLabel}`;
+        const localText = `Auf diesem Gerät gespeichert · Synchronisierung ausstehend${countLabel}`;
         if (wrapper.dataset.contentDirty === 'true') setPonyGroupJournalState_(wrapper, 'unsaved', 'Nicht gespeichert');
         else setPonyGroupJournalState_(wrapper, 'saved', 'Gespeichert');
-        showQueuedSaveStatus_(statusTarget, [ponyGroupAttendanceKey(group.id, actualDateStr)], 'Anwesenheit gespeichert', successText);
-        showActionToast(successText);
+        showQueuedSaveStatus_(statusTarget, [attendanceKey], confirmedText, localText);
+        showActionToast(recordsAwaitingSync_(attendanceKey) ? localText : confirmedText);
         return true;
       };
       if (attendanceSave) attendanceSave.onclick = saveAttendanceFromDom;
