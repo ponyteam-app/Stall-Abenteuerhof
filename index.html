@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<!-- Standalone-Ausgabe der optimierten App-Version 1.25.84. -->
+<!-- Standalone-Ausgabe der optimierten App-Version 1.25.85. -->
 <style>
  .home-personal-inbox{margin:10px 0 18px;padding:13px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
 .home-personal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -24,9 +24,9 @@
 <title>Stall Abenteuerhof</title>
 
 
-<link rel="icon" type="image/png" href="icon-192.png?v=1.25.84">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1.25.84">
-<link rel="manifest" href="manifest.webmanifest?v=1.25.84">
+<link rel="icon" type="image/png" href="icon-192.png?v=1.25.85">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1.25.85">
+<link rel="manifest" href="manifest.webmanifest?v=1.25.85">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -8287,6 +8287,10 @@
   .nupian-match-list label { display:grid; gap:6px; }
   .nupian-match-list select { max-width:100%; min-width:0; }
   .pg-contact-call { display:inline-flex; align-items:center; min-height:44px; margin-inline-start:6px; color:#285C43; font-weight:700; }
+  .pg-child-contact { overflow-wrap:anywhere; }
+  .pg-child-contact .pg-contact-call { margin-inline-start:0; }
+  .pg-child-contact .pg-contact-notes { white-space:pre-wrap; }
+  .pony-group-roster-child .pg-child-contact summary { cursor:pointer; padding-block:8px; }
   @media (max-width:520px) {
     #ponyGroupNupianImport .pony-group-roster-add-grid { grid-template-columns:minmax(0,1fr); }
   }
@@ -11960,7 +11964,7 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
 <div class="topbar">
   <div class="topbar-inner">
     <div class="topbar-brand-row">
-      <img class="topbar-logo" src="./icon-192.png?v=1.25.84" alt="Abenteuerhof Freiburg">
+      <img class="topbar-logo" src="./icon-192.png?v=1.25.85" alt="Abenteuerhof Freiburg">
       <div class="topbar-brand-copy">
         <div class="eyebrow">ABENTEUERHOF FREIBURG</div>
         <button type="button" class="brand-home-btn" id="brandHomeBtn" aria-label="Zur Startseite">Stall Abenteuerhof</button>
@@ -12483,7 +12487,7 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
 
       <details class="card pony-group-roster-add-card" id="ponyGroupNupianImport" hidden>
         <summary class="theme-settings-title">Nupian-Liste importieren</summary>
-        <p class="detail-sub">Wähle die Teilnehmerliste dieser Gruppe als CSV. Für die Anwesenheit übernimmt die App die Namen. Telefon, PLZ und Wohnort stehen dem berechtigten Pferdeteam zur Verfügung.</p>
+        <p class="detail-sub">Wähle die Teilnehmerliste dieser Gruppe als CSV. Die App übernimmt die Namen für die Anwesenheit. Telefon, Fotoerlaubnis, sonstige Anmerkungen und Ortsangaben sieht das berechtigte Pferdeteam.</p>
         <div class="pony-group-roster-add-grid">
           <label><span>Liste gilt ab</span><input type="date" id="ponyGroupNupianFrom"></label>
           <label><span>Teilnehmerliste</span><input type="file" id="ponyGroupNupianFile" accept=".csv,text/csv"></label>
@@ -12916,6 +12920,8 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
   <div class="detail-sub" id="changelogVersionLabel">Stall Abenteuerhof · Version 1.25.11 · 24.10.2026</div>
 
   <div class="card changelog-card">
+    <div class="changelog-version">Version 1.25.85</div>
+    <p>Nupian-Listen übernehmen Fotoerlaubnis und sonstige Anmerkungen. Das berechtigte Pferdeteam findet sie zusammen mit der Telefonnummer beim Kind.</p>
     <div class="changelog-version">Version 1.25.84</div>
     <p>Der Nupian-Import liest Telefonnummern auch im Excel-Textformat und behält führende Nullen.</p>
     <div class="changelog-version">Version 1.25.83</div>
@@ -16744,7 +16750,7 @@ function updateThemePresetSelection(colors) {
 }
 
 
-const STALL_APP_VERSION = '1.25.84';
+const STALL_APP_VERSION = '1.25.85';
 const STALL_APP_VERSION_DATE = "14.12.2026";
 (function syncVersionLabels_() {
   const versionText = `Version ${STALL_APP_VERSION} · ${STALL_APP_VERSION_DATE}`;
@@ -24698,6 +24704,27 @@ function ponyContactCallLink_(contact, name, showNumber = false) {
   return `<a class="pg-contact-call" href="tel:${phone}" aria-label="Kontakt für ${escapeHtml(name)} unter ${phone} anrufen">${showNumber ? phone : 'Anrufen'}</a>`;
 }
 
+function ponyGroupContactDetailsOn_(contact, date) {
+  const details = Array.isArray(contact?.details) ? contact.details : [];
+  return details.reduce((latest, item) => item?.from <= date && (!latest || item.from > latest.from) ? item : latest, null);
+}
+
+function ponyGroupChildContactHtml_(contact, name, date) {
+  if (!contact) return '';
+  const details = ponyGroupContactDetailsOn_(contact, date);
+  const places = Array.isArray(contact.places) ? contact.places : [];
+  const address = places.reduce((latest, item) => item?.from <= date && (!latest || item.from > latest.from) ? item : latest, null);
+  const phone = ponyContactCallLink_(contact, name, true);
+  const locality = [address?.postcode, address?.locality].filter(Boolean).join(' ');
+  const photo = details?.photoPermission === true ? 'Ja' : details?.photoPermission === false ? 'Nein' : 'Keine Angabe';
+  return [
+    phone ? `<div><strong>Telefon</strong> ${phone}</div>` : '',
+    details && Object.hasOwn(details, 'photoPermission') ? `<div><strong>Fotoerlaubnis</strong> ${photo}</div>` : '',
+    details?.notes ? `<div><strong>Sonstige Anmerkungen</strong><div class="pg-contact-notes">${escapeHtml(details.notes)}</div></div>` : '',
+    locality ? `<div><strong>Wohnort</strong> ${escapeHtml(locality)}</div>` : ''
+  ].join('');
+}
+
 function ponyGroupAttendanceKey(groupId, dateStr) {
   return `ponygroup:attendance:${groupId}:${dateStr}`;
 }
@@ -24811,6 +24838,8 @@ function parsePonyGroupNupianRows_(csv) {
     .filter(column => column.priority).sort((a,b) => b.priority - a.priority);
   const postcode = headers.findIndex(header => ['plz','postleitzahl'].includes(header));
   const locality = headers.findIndex(header => ['wohnort','ort'].includes(header));
+  const photo = headers.findIndex(header => /^fotoerlaubnis\s*[?:]?$/.test(header));
+  const notes = headers.findIndex(header => /^sonstige anmerkungen\s*[?:]?$/.test(header));
   const names = new Map();
   for (const row of rows) {
     if (!row.some(value => value.trim())) continue;
@@ -24820,12 +24849,15 @@ function parsePonyGroupNupianRows_(csv) {
     const name = `${firstName} ${row[last]}`.normalize('NFC').trim().replace(/\s+/g,' ');
     if (name.length > 150) throw new Error('Mindestens ein Name ist ungewöhnlich lang. Bitte die CSV prüfen.');
     if (names.has(ponyNupianNameKey_(name))) throw new Error('Die Liste enthält einen Namen mehrfach. Bitte die Teilnehmerliste prüfen.');
+    const photoValue = String(row[photo] || '').trim().replace(/^="([^"]*)"$/, '$1').trim().toLocaleLowerCase('de-DE');
     names.set(ponyNupianNameKey_(name), {
       name,
       firstName,
       phone:phoneColumns.map(({index}) => ponyContactPhone_(row[index])).find(Boolean) || '',
       postcode:String(row[postcode] || '').trim().slice(0,12),
-      locality:String(row[locality] || '').trim().slice(0,100)
+      locality:String(row[locality] || '').trim().slice(0,100),
+      ...(photo >= 0 ? {photoPermission:photoValue === 'ja' ? true : photoValue === 'nein' ? false : null} : {}),
+      ...(notes >= 0 ? {notes:String(row[notes] || '').trim()} : {})
     });
   }
   if (!names.size) throw new Error('In der Datei stehen keine Teilnehmer:innen.');
@@ -24887,7 +24919,18 @@ function ponyGroupContactsForImport_(roster, rows, previous, from) {
     let places = Array.isArray(prior.places) ? prior.places : [];
     if (row.locality || row.postcode) places = [...places.filter(place => place.from !== from), {from, postcode:row.postcode, locality:row.locality}];
     const phone = ponyContactPhone_(row.phone) || prior.phone || '';
-    if (phone || places.length) contacts[id] = {phone, places};
+    let details = Array.isArray(prior.details) ? prior.details : [];
+    if (Object.hasOwn(row, 'photoPermission') || Object.hasOwn(row, 'notes')) {
+      const current = ponyGroupContactDetailsOn_(prior, from) || {};
+      const update = {
+        ...current,
+        ...(Object.hasOwn(row, 'photoPermission') ? {photoPermission:row.photoPermission} : {}),
+        ...(Object.hasOwn(row, 'notes') ? {notes:row.notes} : {}),
+        from
+      };
+      details = [...details.filter(item => item.from !== from), update];
+    }
+    if (phone || places.length || details.length) contacts[id] = {...prior, phone, places, ...(details.length ? {details} : {})};
   }
   return contacts;
 }
@@ -25296,11 +25339,9 @@ function openPonyGroupChildHistory(groupId, childId, childName, absenceDates = n
   if (lastWithPony) summary.push(`<span>zuletzt ${escapeHtml(lastWithPony.ponyNames.join(' + '))}</span>`);
   modal.querySelector('#ponyGroupChildHistorySummary').innerHTML = summary.join('');
   const contact = ponyGroupContactsFromCache_(groupId)[childId];
-  const address = contact?.places?.filter(place => place.from <= todayStr()).sort((a,b) => b.from.localeCompare(a.from))[0];
-  const contactArea = document.createElement('p');
+  const contactArea = document.createElement('div');
   contactArea.className = 'pg-child-contact';
-  contactArea.innerHTML = [ponyContactCallLink_(contact, childName, true),
-    escapeHtml([address?.postcode, address?.locality].filter(Boolean).join(' '))].filter(Boolean).join(' · ');
+  contactArea.innerHTML = ponyGroupChildContactHtml_(contact, childName, todayStr());
   const summaryArea = modal.querySelector('#ponyGroupChildHistorySummary');
   if (contactArea.textContent) summaryArea.prepend(contactArea);
 
@@ -28557,10 +28598,13 @@ async function openPonyGroupRosterEditor(groupId) {
 }
 
 async function renderActivePonyGroupRoster() {
-  if (!activePonyGroupRosterId) return;
-
-  const roster = await getPonyGroupRoster(activePonyGroupRosterId);
-  const attendanceHistory = getPonyGroupAttendanceHistory(activePonyGroupRosterId);
+  const groupId = activePonyGroupRosterId;
+  if (!groupId) return;
+  const roster = await getPonyGroupRoster(groupId);
+  if (groupId !== activePonyGroupRosterId) return;
+  const attendanceHistory = getPonyGroupAttendanceHistory(groupId);
+  const contacts = ponyGroupContactsFromCache_(groupId);
+  const today = todayStr();
   const list = document.getElementById('ponyGroupRosterList');
   const count = document.getElementById('ponyGroupRosterCount');
 
@@ -28579,10 +28623,12 @@ async function renderActivePonyGroupRoster() {
   list.innerHTML = ordered.map(person => {
     const attendanceDates = ponyGroupChildAttendanceDates(person.id, attendanceHistory);
     const isHelper = person.type === 'helper';
+    const contactDetails = isHelper ? '' : ponyGroupChildContactHtml_(contacts[person.id], person.name, today);
 
     return `
       <div class="pony-group-roster-child${isHelper ? ' helper' : ''}" data-child-id="${escapeHtml(person.id)}">
         <div class="pony-group-roster-person-badge">${isHelper ? 'Helfer:in' : 'Kind'}</div>
+        ${contactDetails ? `<details class="pg-child-contact"><summary>Kontakt &amp; Hinweise</summary>${contactDetails}</details>` : ''}
 
         <div class="pony-group-roster-child-grid roster-person-grid">
           <label>
@@ -31354,12 +31400,18 @@ async function previewPonyGroupNupian_() {
     const button = document.getElementById('ponyGroupNupianSave');
     const heading = document.createElement('p');
     heading.setAttribute('aria-live', 'polite');
-    const hasContactData = rows.some(row => row.phone || row.locality || row.postcode);
+    const hasContactData = rows.some(row => row.phone || row.locality || row.postcode ||
+      Object.hasOwn(row, 'photoPermission') || Object.hasOwn(row, 'notes'));
     const contactSummary = document.createElement('p');
     const phoneCount = rows.filter(row => row.phone).length;
     const phoneSummary = phoneCount ? `${phoneCount} anrufbare Telefonnummern` :
       (hasPhoneColumn ? 'Keine anrufbaren Nummern in den Telefonspalten' : 'Keine Telefonspalte erkannt');
-    contactSummary.textContent = `${phoneSummary} · ${rows.filter(row => row.locality || row.postcode).length} Ortsangaben`;
+    const photoCount = rows.filter(row => typeof row.photoPermission === 'boolean').length;
+    const notesCount = rows.filter(row => row.notes).length;
+    const parts = [phoneSummary, `${rows.filter(row => row.locality || row.postcode).length} Ortsangaben`];
+    if (rows.some(row => Object.hasOwn(row, 'photoPermission'))) parts.push(`Fotoerlaubnis bei ${photoCount} von ${rows.length} Kindern angegeben`);
+    if (rows.some(row => Object.hasOwn(row, 'notes'))) parts.push(`${notesCount} mit Anmerkungen`);
+    contactSummary.textContent = parts.join(' · ');
     const matchOptions = ponyNupianMatchOptions_(roster, rows, from);
     const suggestionCounts = new Map();
     for (const options of matchOptions) {
