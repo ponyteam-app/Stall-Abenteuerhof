@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<!-- Standalone-Ausgabe der optimierten App-Version 1.25.83. -->
+<!-- Standalone-Ausgabe der optimierten App-Version 1.25.84. -->
 <style>
  .home-personal-inbox{margin:10px 0 18px;padding:13px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
 .home-personal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -24,9 +24,9 @@
 <title>Stall Abenteuerhof</title>
 
 
-<link rel="icon" type="image/png" href="icon-192.png?v=1.25.83">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1.25.83">
-<link rel="manifest" href="manifest.webmanifest?v=1.25.83">
+<link rel="icon" type="image/png" href="icon-192.png?v=1.25.84">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1.25.84">
+<link rel="manifest" href="manifest.webmanifest?v=1.25.84">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -11960,7 +11960,7 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
 <div class="topbar">
   <div class="topbar-inner">
     <div class="topbar-brand-row">
-      <img class="topbar-logo" src="./icon-192.png?v=1.25.83" alt="Abenteuerhof Freiburg">
+      <img class="topbar-logo" src="./icon-192.png?v=1.25.84" alt="Abenteuerhof Freiburg">
       <div class="topbar-brand-copy">
         <div class="eyebrow">ABENTEUERHOF FREIBURG</div>
         <button type="button" class="brand-home-btn" id="brandHomeBtn" aria-label="Zur Startseite">Stall Abenteuerhof</button>
@@ -12916,6 +12916,8 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
   <div class="detail-sub" id="changelogVersionLabel">Stall Abenteuerhof · Version 1.25.11 · 24.10.2026</div>
 
   <div class="card changelog-card">
+    <div class="changelog-version">Version 1.25.84</div>
+    <p>Der Nupian-Import liest Telefonnummern auch im Excel-Textformat und behält führende Nullen.</p>
     <div class="changelog-version">Version 1.25.83</div>
     <p>Beim Nupian-Import kannst du vorhandene Kinder zuordnen und ihre Anwesenheiten behalten. Die Vorschau erkennt weitere Telefonspalten.</p>
     <div class="changelog-version">Version 1.25.82</div>
@@ -16742,7 +16744,7 @@ function updateThemePresetSelection(colors) {
 }
 
 
-const STALL_APP_VERSION = '1.25.83';
+const STALL_APP_VERSION = '1.25.84';
 const STALL_APP_VERSION_DATE = "14.12.2026";
 (function syncVersionLabels_() {
   const versionText = `Version ${STALL_APP_VERSION} · ${STALL_APP_VERSION_DATE}`;
@@ -24683,7 +24685,8 @@ function ponyGroupContactsFromCache_(groupId) {
 }
 
 function ponyContactPhone_(phone) {
-  const input = String(phone || '').trim();
+  // Nupian exportiert Telefon als Excel-Text, damit die führende Null erhalten bleibt.
+  const input = String(phone || '').trim().replace(/^="([^"]*)"$/, '$1').trim();
   if (!/^[+\d\s()./-]+$/.test(input)) return '';
   const compact = input.replace(/^(\+\d{1,3}|00\d{1,3})\s*\(0\)/, '$1').replace(/[^+\d]/g,'').replace(/^00/, '+');
   return /^\+?\d{5,17}$/.test(compact) ? compact : '';
