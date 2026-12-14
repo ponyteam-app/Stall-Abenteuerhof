@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<!-- Standalone-Ausgabe der optimierten App-Version 1.25.77. -->
+<!-- Standalone-Ausgabe der optimierten App-Version 1.25.81. -->
 <style>
  .home-personal-inbox{margin:10px 0 18px;padding:13px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
 .home-personal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -24,9 +24,9 @@
 <title>Stall Abenteuerhof</title>
 
 
-<link rel="icon" type="image/png" href="icon-192.png?v=1.25.77">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1.25.77">
-<link rel="manifest" href="manifest.webmanifest?v=1.25.77">
+<link rel="icon" type="image/png" href="icon-192.png?v=1.25.81">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1.25.81">
+<link rel="manifest" href="manifest.webmanifest?v=1.25.81">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -11753,11 +11753,9 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
 #ponyGroupDetail .pg-footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid #E9EEE8}
 #ponyGroupDetail .pg-all-present{cursor:pointer;background:#F2F6F1;border:1px solid #D4E2D4;border-radius:10px;padding:9px 13px;min-height:42px;color:#3D6246;font-size:13px;font-weight:700}
 #ponyGroupDetail .pg-savefeedback{flex:1;min-width:140px;text-align:right;font-size:12px;color:#697A6F}
-#ponyGroupDetail .pg-activity-fields{padding:0 16px 16px}
+#ponyGroupDetail .pg-activity-fields{padding:16px}
 #ponyGroupDetail .pg-activity .pony-group-content-workflow{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
 #ponyGroupDetail .pg-activity .pony-group-workflow-head{display:none!important}
-#ponyGroupDetail .pg-activity .pony-group-content-tags{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
-#ponyGroupDetail .pg-activity .pony-group-content-tag{font-size:14px!important;padding:10px 12px!important;min-height:44px!important;border-radius:10px!important}
 #ponyGroupDetail .pg-activity .pony-group-content-note-details{border:0!important;padding:0!important;background:transparent!important}
 #ponyGroupDetail .pg-activity .pony-group-content-note-details>summary{font-size:13px!important;color:#596E5D!important;font-weight:650!important;min-height:32px}
 #ponyGroupDetail .pg-activity .pony-group-content-textarea{min-height:74px!important;font-size:16px!important;line-height:1.45!important;box-sizing:border-box!important;width:100%!important;padding:13px!important;border-radius:12px!important}
@@ -11765,9 +11763,6 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
 #ponyGroupDetail .pg-activity .pony-group-save{width:100%!important;min-height:50px!important;font-size:16px!important;font-weight:750!important}
 #ponyGroupDetail .pg-activity .pony-group-entry-meta{font-size:11px!important;text-align:center;margin-top:7px!important;color:#899489}
 #ponyGroupDetail .pg-activity .pony-group-save-status{margin-top:8px}
-#ponyGroupDetail .pg-rare-types{margin:0 0 12px}
-#ponyGroupDetail .pg-rare-types>summary{font-size:13px;color:#758376;cursor:pointer;padding:9px 0}
-#ponyGroupDetail .pg-rare-options{display:flex;gap:7px;flex-wrap:wrap;padding:7px 0}
 #ponyGroupDetail .pg-extra-details>summary{list-style:none;cursor:pointer;padding:16px;min-height:51px;font-size:14px;font-weight:750;color:#657767}
 #ponyGroupDetail .pg-extra-details>summary::-webkit-details-marker{display:none}
 #ponyGroupDetail .pg-extra-details>summary::after{content:' ›';float:right;font-size:19px}
@@ -11805,7 +11800,7 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
  #ponyGroupDetail .pg-last-top{align-items:flex-start}
  #ponyGroupDetail .pg-last-top-actions{align-items:flex-end;flex-direction:column;gap:5px}
  #ponyGroupDetail .pg-last-edit{min-height:42px}
- #ponyGroupDetail .pg-activity-fields{padding:0 14px 14px}
+ #ponyGroupDetail .pg-activity-fields{padding:14px}
  #ponyGroupDetail .pg-presence-btn{min-height:43px}
  #ponyGroupDetail .pg-current-entry{align-items:flex-start;padding:14px}
  #ponyGroupDetail .pg-current-entry-copy strong{font-size:16px}
@@ -11844,6 +11839,11 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
 }
 .pg-task-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
 .pg-task-choices[hidden],#ponyGroupRecentEntries[hidden],#ponyGroupDocumentationView[hidden]{display:none!important}
+@media(max-width:680px){
+  #ponyGroupTaskChoices{position:sticky;top:var(--pg-topbar-height,60px);padding:4px 0;background:var(--bg);z-index:6}
+  #ponyGroupTaskChoices .pg-task-choice{min-height:58px;padding:8px 10px}
+  #ponyGroupDetail :is(.pg-attendance-optional,.pg-activity){scroll-margin-top:calc(var(--pg-topbar-height,60px) + 82px)}
+}
 .pg-task-choice{min-width:0;min-height:86px;padding:14px 12px;border:1.5px solid var(--border-strong);border-radius:16px;background:var(--surface);color:var(--text);text-align:left;font:inherit;cursor:pointer;box-shadow:var(--shadow-xs)}
 .pg-task-choice strong{display:block;font-size:15px;line-height:1.25}
 .pg-task-choice small{display:block;margin-top:5px;font-size:12px;line-height:1.35;color:var(--text-secondary)}
@@ -11862,6 +11862,7 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
 .pg-secondary-actions .pg-journal-extra-nav-actions{position:absolute;right:18px;z-index:3;padding:8px;border:1px solid var(--border);border-radius:12px;background:var(--surface);box-shadow:var(--shadow-md)}
 .pg-annual-report{padding:16px}
 .pg-report-heading{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:8px 16px}
+.pg-report-filters{display:flex;align-items:end;flex-wrap:wrap;gap:8px 12px}
 .pg-report-heading h2{margin:0;font-size:21px}
 .pg-report-heading label{margin:0;font-size:13px;font-weight:650}
 .pg-report-heading select{display:block;min-height:44px;margin:4px 0 0}
@@ -11923,8 +11924,7 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
 .pg-people-link,.pg-history-back{border:0;background:none;color:var(--navy);font:inherit;font-weight:700;min-height:44px;text-align:left;cursor:pointer;padding:7px 0}
 .pg-history-back[hidden],.pg-people-link[hidden]{display:none}
 #ponyGroupDetail #ponyGroupPreviousDates{margin:-8px 0 7px;font-size:13px}
-#ponyGroupDetail.pg-writing :is(.pg-task-choices,.pg-secondary-actions,#ponyGroupPreviousDates){display:none!important}
-#ponyGroupDetail:not(.pg-writing) #ponyGroupWritingBack{display:none}
+#ponyGroupDetail.pg-writing :is(.pg-secondary-actions,#ponyGroupPreviousDates){display:none!important}
 #ponyGroupDetail .pg-content-notes{margin:12px 0;padding:10px 12px;border:1px solid var(--border);border-radius:10px}
 #ponyGroupDetail .pg-content-notes summary{cursor:pointer;font-weight:650}
 #ponyGroupDetail .pg-content-notes label{display:block;margin:10px 0 0}
@@ -11956,7 +11956,7 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
 <div class="topbar">
   <div class="topbar-inner">
     <div class="topbar-brand-row">
-      <img class="topbar-logo" src="./icon-192.png?v=1.25.77" alt="Abenteuerhof Freiburg">
+      <img class="topbar-logo" src="./icon-192.png?v=1.25.81" alt="Abenteuerhof Freiburg">
       <div class="topbar-brand-copy">
         <div class="eyebrow">ABENTEUERHOF FREIBURG</div>
         <button type="button" class="brand-home-btn" id="brandHomeBtn" aria-label="Zur Startseite">Stall Abenteuerhof</button>
@@ -12546,7 +12546,6 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
       </div>
       <button type="button" class="pg-people-link" id="ponyGroupPreviousDates">Vergangene Termine laden</button>
     </details>
-    <button type="button" class="pg-people-link" id="ponyGroupWritingBack">Zurück zur Gruppe</button>
     <div class="pg-task-choices" id="ponyGroupTaskChoices" role="group" aria-label="Für diesen Termin">
       <button type="button" class="pg-task-choice" id="ponyGroupTaskAttendance" aria-pressed="false">
         <strong>Anwesenheit</strong>
@@ -12580,7 +12579,13 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
     <section id="ponyGroupReportView" class="card pg-annual-report" aria-labelledby="ponyGroupReportHeading" hidden>
       <div class="pg-report-heading">
         <h2 id="ponyGroupReportHeading" tabindex="-1">Jahresbericht</h2>
-        <label>Kalenderjahr <select id="ponyGroupReportYear"></select></label>
+        <div class="pg-report-filters">
+          <label>Gruppe <select id="ponyGroupReportScope">
+            <option value="current">Diese Gruppe</option>
+            <option value="all">Alle freigegebenen Gruppen</option>
+          </select></label>
+          <label>Kalenderjahr <select id="ponyGroupReportYear"></select></label>
+        </div>
       </div>
       <div id="ponyGroupReportContent" aria-live="polite"></div>
       <button type="button" class="secondary-btn" id="ponyGroupReportDownload" hidden>Jahresbericht als CSV</button>
@@ -12907,6 +12912,14 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
   <div class="detail-sub" id="changelogVersionLabel">Stall Abenteuerhof · Version 1.25.11 · 24.10.2026</div>
 
   <div class="card changelog-card">
+    <div class="changelog-version">Version 1.25.81</div>
+    <p>Bei einem Hinweis am Schwarzen Brett ist die Sichtbarkeit direkt antippbar. Die Optionen heißen „Pferdeteam und Ehrenamt“ und „Nur Pferdeteam“.</p>
+    <div class="changelog-version">Version 1.25.80</div>
+    <p>Das Gruppenbuch zeigt oben dieselben vier Tätigkeiten wie die Pony-Aktivitätsauswahl auf dem Platz. Weitere Tätigkeiten klappen im selben Raster auf.</p>
+    <div class="changelog-version">Version 1.25.79</div>
+    <p>Im Gruppenbuch bleiben Anwesenheit und Inhalte griffbereit. Die Speicherbestätigung steht am Eintrag. Der Jahresbericht kann freigegebene Gruppen zusammenfassen. Auf Touchgeräten führt ein Wisch vom linken Rand nach rechts zur vorherigen Ansicht.</p>
+    <div class="changelog-version">Version 1.25.78</div>
+    <p>Die Aktivitätsauswahl im Gruppenbuch nutzt dasselbe Raster und dieselben Aktivitätsfarben wie der Eintrag beim Pony.</p>
     <div class="changelog-version">Version 1.25.77</div>
     <p>In der Ponygruppe steht der aktuelle Termin direkt über der Anwesenheit. Der letzte Inhalt bleibt sichtbar. Beim Speichern aller Kinder als fehlend fragt die App nach.</p>
     <div class="changelog-version">Version 1.25.76</div>
@@ -13109,9 +13122,9 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
 
 
       <div id="belMovementOptions" style="display:none;">
-        <label class="bel-step-label">Was wurde gemacht? <span class="bel-small-hint" id="belActivityHint">Mehrere möglich</span></label>
+        <div class="bel-step-label activity-tiles-heading"><strong>Was wurde gemacht?</strong> <span class="bel-small-hint" id="belActivityHint">Mehrere möglich</span></div>
         <div id="belAutoActivity" class="bel-auto-activity" style="display:none;">Reiten <span>Automatisch bei Therapiereiten</span></div>
-        <div class="bel-quick-types" id="belQuickTypes" role="group" aria-label="Art der Bewegung">
+        <div class="bel-quick-types activity-tiles" id="belQuickTypes" role="group" aria-label="Art der Bewegung">
           <button type="button" data-quick="Putzen / Pflege" aria-pressed="false" style="display:none;">Putzen</button>
           <button type="button" data-quick="Reiten" aria-pressed="false">Reiten</button>
           <button type="button" data-quick="Führen" aria-pressed="false">Spaziergang / Führen</button>
@@ -13123,7 +13136,7 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
           <button type="button" data-quick="Kutsche / Fahren" aria-pressed="false">Fahren</button>
           <button type="button" data-quick="Sonstige Bewegung" aria-pressed="false">Anderes</button>
         </div>
-        <button type="button" class="bel-more-activities" id="belMoreActivities" aria-expanded="false" style="display:none;">Andere Tätigkeit ▾</button>
+        <button type="button" class="bel-more-activities activity-tiles-more" id="belMoreActivities" aria-expanded="false" style="display:none;">Andere Tätigkeit ▾</button>
         <div class="chip-row bel-legacy-type-options" id="belAktivitaet">
           <div class="chip" data-val="Reiten">Reiten</div>
           <div class="chip" data-val="Arbeit vom Boden">Arbeit vom Boden</div>
@@ -13392,12 +13405,16 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
         <span class="info-compose-icon" aria-hidden="true"></span>
         <div>
           <div class="info-compose-title">Neuen Hinweis anpinnen</div>
-          <div class="info-compose-sub">Wähle, wer deinen Hinweis sehen kann</div>
         </div>
       </div>
       <div class="card info-compose-card">
         <label class="info-compose-label">Hinweis</label>
         <textarea id="infoText" class="info-compose-textarea" placeholder="z. B. Heu muss gerade immer angefeuchtet werden…"></textarea>
+        <fieldset id="infoAccessAudience" class="info-audience-picker">
+          <legend>Wer kann den Hinweis lesen?</legend>
+          <label><input type="radio" name="infoAccessAudience" value="all" checked><span>Pferdeteam und Ehrenamt</span></label>
+          <label><input type="radio" name="infoAccessAudience" value="team"><span>Nur Pferdeteam</span></label>
+        </fieldset>
         <div class="media-picker">
           <div class="media-picker-head">
             <div class="media-picker-title">Foto oder Video <span class="todo-due-optional">optional</span></div>
@@ -13406,12 +13423,6 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
           <div class="media-picker-help">Bis zu 5 Anhänge. Fotos werden verkleinert; kurze Videos bis 15 MB.</div>
           <div class="media-picker-preview" id="infoMediaPreview"></div>
         </div>
-        <label for="infoAccessAudience">Sichtbar für</label>
-        <select id="infoAccessAudience" aria-describedby="infoAccessAudienceHelp">
-          <option value="all">Für alle</option>
-          <option value="team">Nur Pferdeteam</option>
-        </select>
-        <div class="media-picker-help" id="infoAccessAudienceHelp">„Für alle“ umfasst Pferdeteam und Ehrenamt. „Nur Pferdeteam“ sehen ausschließlich Personen mit Pferdeteam-Zugang, auch wenn du den Hinweis selbst einträgst.</div>
         <label>Wie lange anzeigen?</label>
         <div class="chip-row" id="infoVisibilityMode">
           <div class="chip selected" data-val="permanent">Dauerhaft</div>
@@ -16723,8 +16734,8 @@ function updateThemePresetSelection(colors) {
 }
 
 
-const STALL_APP_VERSION = '1.25.77';
-const STALL_APP_VERSION_DATE = '13.12.2026';
+const STALL_APP_VERSION = '1.25.81';
+const STALL_APP_VERSION_DATE = "14.12.2026";
 (function syncVersionLabels_() {
   const versionText = `Version ${STALL_APP_VERSION} · ${STALL_APP_VERSION_DATE}`;
   const settingsLabel = document.getElementById('appVersionLabel');
@@ -17368,7 +17379,9 @@ function updateMainNavigation(name) {
   });
 }
 
+let activeAppScreenId_ = '';
 function showScreen(name) {
+  activeAppScreenId_ = name;
   ['homeScreen','calendarScreen','ponysHubScreen','freshActivityScreen','listScreen','ponyGroupsScreen','moreScreen','settingsScreen','auditScreen','archiveScreen','privacyScreen','systemCheckScreen','changelogScreen','manageScreen','accessManageScreen','bewegungDetailScreen','gesundheitDetailScreen','infosScreen','ponyInfoScreen','schichtenScreen','weekTableScreen','todoScreen'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = (id === name) ? 'block' : 'none';
@@ -17377,6 +17390,68 @@ function showScreen(name) {
   if (name === 'ponyGroupsScreen') renderPonyGroupOverviewHighlight_();
   updateMainNavigation(name);
 }
+
+function appNavigationVisible_(element) {
+  return !!element?.getClientRects().length && getComputedStyle(element).visibility === 'visible';
+}
+
+function swipeBackTarget_() {
+  const screen = document.getElementById(activeAppScreenId_);
+  if (!appNavigationVisible_(screen) || activeAppScreenId_ === 'homeScreen') return null;
+  for (const modal of document.querySelectorAll('[aria-modal="true"]')) {
+    if (appNavigationVisible_(modal)) return null;
+  }
+  if (activeAppScreenId_ === 'ponyGroupsScreen' && screen.querySelector('#ponyGroupDetail.pg-writing')) {
+    const attendance = document.getElementById('ponyGroupTaskAttendance');
+    if (appNavigationVisible_(attendance) && !attendance.disabled) return attendance;
+  }
+  const buttons = Array.from(screen.querySelectorAll('button.back-link, button.pg-history-back'));
+  const back = buttons.reverse().find(button => !button.disabled && appNavigationVisible_(button));
+  if (back) return back;
+  if (['ponysHubScreen','infosScreen','moreScreen'].includes(activeAppScreenId_)) return document.getElementById('brandHomeBtn');
+  return null;
+}
+
+function isAppBackSwipe_(start, end, elapsed) {
+  const horizontal = end.clientX - start.clientX;
+  const vertical = Math.abs(end.clientY - start.clientY);
+  return horizontal >= 72 && horizontal > vertical * 1.65 && elapsed <= 900;
+}
+
+let appBackSwipeStart_ = null;
+document.addEventListener('touchstart', event => {
+  appBackSwipeStart_ = null;
+  const touch = event.touches[0];
+  if (event.touches.length !== 1 || touch.clientX < 16 || touch.clientX > 54) return;
+  let node = event.target instanceof Element ? event.target : event.target?.parentElement;
+  if (!node || node.closest('input, textarea, select, [contenteditable], [role="slider"], .media-viewer')) return;
+  for (; node && node !== document.body; node = node.parentElement) {
+    if (node.scrollWidth > node.clientWidth + 3 && /^(auto|scroll)$/.test(getComputedStyle(node).overflowX)) return;
+  }
+  const back = swipeBackTarget_();
+  if (back) appBackSwipeStart_ = {back, identifier:touch.identifier, clientX:touch.clientX, clientY:touch.clientY, time:event.timeStamp};
+}, {passive:true});
+document.addEventListener('touchcancel', () => { appBackSwipeStart_ = null; }, {passive:true});
+document.addEventListener('touchmove', event => {
+  const start = appBackSwipeStart_;
+  if (!start) return;
+  const touch = event.touches[0];
+  if (event.touches.length !== 1 || touch.identifier !== start.identifier) {
+    appBackSwipeStart_ = null;
+    return;
+  }
+  const vertical = Math.abs(touch.clientY - start.clientY);
+  if (vertical > 36 && vertical > Math.abs(touch.clientX - start.clientX)) appBackSwipeStart_ = null;
+}, {passive:true});
+document.addEventListener('touchend', event => {
+  const start = appBackSwipeStart_;
+  appBackSwipeStart_ = null;
+  const end = event.changedTouches[0];
+  if (!start || !end || event.touches.length || end.identifier !== start.identifier ||
+      !isAppBackSwipe_(start, end, event.timeStamp - start.time) || swipeBackTarget_() !== start.back) return;
+  if (event.cancelable) event.preventDefault();
+  start.back.click();
+}, {passive:false});
 
 
 function infoVisibilityAudience(entry) {
@@ -22880,7 +22955,7 @@ async function renderInfoList() {
         <div class="notice-compact-meta">
           <span>${fmtDate(e.date)} ${freshBadgeHtml(e.created)}</span>
           <span>von ${escapeHtml(e.author || 'unbekannt')} · ${escapeHtml(expiryLabel_(e))}</span>
-          <span class="notice-audience-badge">${infoVisibilityAudience(e) === 'team' ? 'Nur Pferdeteam' : 'Für alle'}</span>
+          <span class="notice-audience-badge">${infoVisibilityAudience(e) === 'team' ? 'Nur Pferdeteam' : 'Pferdeteam und Ehrenamt'}</span>
         </div>
         <div class="notice-compact-actions">
           <button class="edit-btn" data-id="${e.id}">bearbeiten</button>
@@ -24254,6 +24329,15 @@ function setInfoComposeOpen(open) {
   toggle.textContent = editingInfoId ? 'Hinweis bearbeiten' : 'Neuer Hinweis';
 }
 
+function selectedInfoAudience_() {
+  return document.querySelector('#infoAccessAudience input:checked')?.value === 'team' ? 'team' : 'all';
+}
+
+function setInfoAudience_(audience) {
+  const value = audience === 'team' ? 'team' : 'all';
+  document.querySelectorAll('#infoAccessAudience input').forEach(input => { input.checked = input.value === value; });
+}
+
 function resetInfoForm() {
   editingInfoId = null;
   editingInfoCreated = null;
@@ -24262,7 +24346,7 @@ function resetInfoForm() {
   editingInfoComments = null;
   resetInfoMediaState_();
   document.getElementById('infoText').value = '';
-  document.getElementById('infoAccessAudience').value = 'all';
+  setInfoAudience_('all');
   document.getElementById('infoAuthor').value = currentUserName || getRememberedUserName() || '';
   document.getElementById('infoVisibilityMode').querySelectorAll('.chip').forEach(c => c.classList.toggle('selected', c.dataset.val === 'permanent'));
   document.getElementById('infoExpiresOn').value = '';
@@ -24284,7 +24368,7 @@ async function fillInfoForm(e) {
   infoRemovedMedia = [];
   renderInfoMediaPicker_();
   document.getElementById('infoText').value = e.text || '';
-  document.getElementById('infoAccessAudience').value = infoVisibilityAudience(e);
+  setInfoAudience_(infoVisibilityAudience(e));
   document.getElementById('infoAuthor').value = e.author || '';
   const infoExpiryMode = entryExpiresOn_(e) ? 'until' : 'permanent';
   document.getElementById('infoVisibilityMode').querySelectorAll('.chip').forEach(c => c.classList.toggle('selected', c.dataset.val === infoExpiryMode));
@@ -24443,7 +24527,7 @@ document.getElementById('infoCancelEdit').onclick = () => {
 };
 
 document.getElementById('infoSubmit').onclick = async () => {
-  const saveInfoAudience=infoVisibilityAudience({visibilityAudience:document.getElementById('infoAccessAudience')?.value});
+  const saveInfoAudience = selectedInfoAudience_();
   const saveUserName=currentUserName || getRememberedUserName();
   const saveEditingInfoId=editingInfoId;
   const saveEditingInfoCreated=editingInfoCreated;
@@ -24524,7 +24608,7 @@ document.getElementById('infoSubmit').onclick = async () => {
   if (ok) {
     // Old attachments are removed by synchronization after the new record is confirmed.
     showSaveStatus(statusEl, 'ok', !audioOk ? ' Gespeichert (Sprachmemo konnte nicht mitgespeichert werden)' : (saveEditingInfoId ? ' Aktualisiert' : ' Angepinnt'));
-    if(editingInfoId===saveEditingInfoId && document.getElementById('infoText').value.trim()===text && infoVisibilityAudience({visibilityAudience:document.getElementById('infoAccessAudience')?.value})===saveInfoAudience && voiceDataUrl===saveVoiceDataUrl && voiceRemoved===saveVoiceRemoved && JSON.stringify(infoPendingMedia)===JSON.stringify(saveInfoPendingMedia))resetInfoForm();
+    if(editingInfoId===saveEditingInfoId && document.getElementById('infoText').value.trim()===text && selectedInfoAudience_()===saveInfoAudience && voiceDataUrl===saveVoiceDataUrl && voiceRemoved===saveVoiceRemoved && JSON.stringify(infoPendingMedia)===JSON.stringify(saveInfoPendingMedia))resetInfoForm();
   } else {
     if (uploadedInfoMedia.length) await deleteEntryMediaFiles_(uploadedInfoMedia);
     if(newAudioFileId)await deletePhotoFromDrive(newAudioFileId);
@@ -26398,9 +26482,9 @@ async function getPonyGroupEntry(groupId, dateStr) {
   }
 }
 
+const PONY_GROUP_PRIMARY_ACTIVITY_TAGS = ['Reiten', 'Bodenarbeit', 'Longieren', 'Freiarbeit'];
 const PONY_GROUP_CONTENT_TAGS = [
-  'Reiten',
-  'Bodenarbeit',
+  ...PONY_GROUP_PRIMARY_ACTIVITY_TAGS,
   'Spaziergang / Führen',
   'Putzen / Pflege',
   'Spiel / Theorie',
@@ -26409,11 +26493,34 @@ const PONY_GROUP_CONTENT_TAGS = [
   'Sonstiges'
 ];
 
-function ponyGroupContentTagsFor_(group) {
-  // Alle Gruppen können diese Aktivitäten nutzen – die Auswahl ist nur ein Kurzprotokoll.
-  return ['Reiten','Bodenarbeit','Spaziergang / Führen','Putzen / Pflege','Spiel / Theorie'];
+function ponyGroupActivityTileHtml_(tag, selected, extra) {
+  const label = escapeHtml(tag);
+  const tone = tag === 'Spaziergang / Führen' ? 'Führen' : label;
+  return `<button type="button" class="pony-group-content-tag${selected ? ' selected' : ''}" data-tag="${label}" data-quick="${tone}" aria-pressed="${selected}"${extra ? ' data-group-extra' : ''}${extra && !selected ? ' hidden' : ''}>${label}</button>`;
 }
 
+function setPonyGroupActivityTileSelection_(button, selected) {
+  button.classList.toggle('selected', selected);
+  button.setAttribute('aria-pressed', String(selected));
+}
+
+function setPonyGroupActivityTiles_(wrapper, tags) {
+  for (const button of wrapper.querySelectorAll('.pony-group-content-tag')) {
+    const selected = tags.includes(button.dataset.tag);
+    setPonyGroupActivityTileSelection_(button, selected);
+  }
+  syncPonyGroupActivityDisclosure_(wrapper);
+}
+
+function syncPonyGroupActivityDisclosure_(wrapper) {
+  const more = wrapper.querySelector('.pg-more-activities');
+  if (!more) return;
+  const expanded = more.getAttribute('aria-expanded') === 'true';
+  more.textContent = expanded ? 'Weniger Tätigkeiten zeigen ▴' : 'Weitere Tätigkeiten ▾';
+  for (const tile of wrapper.querySelectorAll('[data-group-extra]')) {
+    tile.hidden = !expanded && !tile.classList.contains('selected');
+  }
+}
 const PONY_GROUP_CONTENT_TAG_ALIASES = {
   'Putzen': 'Putzen / Pflege',
   'Führen': 'Spaziergang / Führen',
@@ -27562,7 +27669,7 @@ async function openPonyGroupAppointment_(groupId, dateStr, fallbackOffset = 0, e
     const topbar = document.querySelector('.topbar');
     appointment.style.scrollMarginTop = (Math.ceil(topbar ? topbar.getBoundingClientRect().height : 0) + 16) + 'px';
     appointment.scrollIntoView({ block: 'start' });
-    const heading = appointment.querySelector('.pg-activity .pg-section-title');
+    const heading = appointment.querySelector('.pg-activity .activity-tiles-heading');
     if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
   }
 }
@@ -27825,26 +27932,85 @@ function ponyGroupReportAttendance_(history, roster, excluded, year, today) {
 }
 
 let ponyGroupReportRequest_ = 0;
+function ponyGroupReportGroupIds_() {
+  if (!canSeePonyGroupReport_()) return [];
+  return Object.keys(PONY_GROUPS).filter(id => window.StallAccessV122.canPonyGroup(id));
+}
+
+function ponyGroupCombinedReportRows_(year, reports) {
+  const total = reports.reduce((sum, item) => ({sessions:sum.sessions + item.report.sessions.length, visits:sum.visits + item.report.visits}), {sessions:0,visits:0});
+  return [
+    ['Ponygruppen','Jahresbericht',year],
+    ['Gruppe','Termine mit Anwesenheitsliste','Teilnahmen','Kinder mindestens einmal da'],
+    ['Gesamt',total.sessions,total.visits,''],
+    ...reports.map(({groupId,report}) => [`${PONY_GROUPS[groupId].day} · ${PONY_GROUPS[groupId].title}`,report.sessions.length,report.visits,report.uniquePresent]),
+    [], ['Kinderzahlen gelten je Gruppe. Gruppenwechsel werden in den Teilnahmen als separate Termine erfasst.']
+  ];
+}
+
+function showPonyGroupCombinedReport_(content, download, year, reports) {
+  const rows = ponyGroupCombinedReportRows_(year, reports);
+  const [, sessions, visits] = rows[2];
+  const populated = reports.filter(item => item.report.sessions.length);
+  const pending = recordsAwaitingSync_(...reports.flatMap(item => item.report.sessions.map(session => ponyGroupAttendanceKey(item.groupId, session.date))));
+  content.innerHTML = `
+    <dl class="pg-report-totals">
+      <div><dt>Termine mit Anwesenheitsliste</dt><dd>${sessions}</dd></div>
+      <div><dt>Teilnahmen insgesamt</dt><dd>${visits}</dd></div>
+      <div><dt>Gruppen mit erfassten Listen</dt><dd>${populated.length}</dd></div>
+    </dl>
+    <p class="pg-report-note">Kinderzahlen stehen je Gruppe. Für eine gemeinsame Kinderzahl braucht die App eine eindeutige Zuordnung über Gruppenwechsel hinweg.</p>
+    ${pending ? '<p class="pg-report-note">Einige Anwesenheiten sind auf diesem Gerät gespeichert und warten auf die Übertragung.</p>' : ''}
+    <ul class="pg-report-list">${rows.slice(3,3 + reports.length).map(([label, count, visits, children]) =>
+      `<li><span><strong>${escapeHtml(label)}</strong><small>${count} Termine · ${visits} Teilnahmen · ${children} Kinder da</small></span></li>`).join('')}</ul>`;
+  download.hidden = !populated.length && !reports.some(item => item.places.length);
+  download.onclick = () => {
+    const allowed = new Set(ponyGroupReportGroupIds_());
+    if (!reports.every(item => allowed.has(item.groupId)) || activePonyGroupDetailView !== 'report') return;
+    const places = reports.flatMap(({groupId,places}) => canUsePonyGroupContacts_(groupId)
+      ? places.map(place => [`${PONY_GROUPS[groupId].day} · ${PONY_GROUPS[groupId].title}`,place.postcode,place.locality,place.count]) : []);
+    const exportRows = places.length ? [...rows, [], ['Gruppe','PLZ','Wohnort','Anzahl Kinder'], ...places] : rows;
+    downloadPonyGroupCsvFile_(exportRows, `Jahresbericht-alle-Gruppen-${year}.csv`);
+  };
+}
+
 async function renderPonyGroupReport_() {
   if (!canSeePonyGroupReport_()) return;
   const request = ++ponyGroupReportRequest_;
   const groupId = activePonyGroupId;
   const today = todayStr();
-  const history = getPonyGroupAttendanceHistory(groupId);
-  const contacts = ponyGroupContactsFromCache_(groupId);
+  const scope = document.getElementById('ponyGroupReportScope');
+  const allowedGroups = ponyGroupReportGroupIds_();
+  scope.options[1].disabled = allowedGroups.length < 2;
+  if (scope.options[1].disabled) scope.value = 'current';
+  const combined = scope.value === 'all';
+  const groupIds = combined ? allowedGroups : [groupId];
+  const sources = groupIds.map(id => ({groupId:id, history:getPonyGroupAttendanceHistory(id), contacts:ponyGroupContactsFromCache_(id)}));
   const yearSelect = document.getElementById('ponyGroupReportYear');
   const content = document.getElementById('ponyGroupReportContent');
   const download = document.getElementById('ponyGroupReportDownload');
   download.hidden = true;
-  const years = [...new Set([today.slice(0,4), ...history.map(item => item.date.slice(0,4)),
-    ...Object.values(contacts).flatMap(contact => (contact.places || []).filter(place => place.from <= today).map(place => place.from.slice(0,4)))])].sort().reverse();
+  const years = [...new Set([today.slice(0,4), ...sources.flatMap(({history,contacts}) => [
+    ...history.filter(item => item.date <= today).map(item => item.date.slice(0,4)),
+    ...Object.values(contacts).flatMap(contact => (contact.places || []).filter(place => place.from <= today).map(place => place.from.slice(0,4)))
+  ])])].sort().reverse();
   const year = years.includes(yearSelect.value) ? yearSelect.value : today.slice(0,4);
   yearSelect.replaceChildren(...years.map(value => new Option(value,value)));
   yearSelect.value = year;
-  const roster = await getPonyGroupRoster(groupId, null);
+  const reports = await Promise.all(sources.map(async ({groupId, history, contacts}) => {
+    const roster = await getPonyGroupRoster(groupId, null);
+    return {
+      groupId, report:ponyGroupReportAttendance_(history, roster, ponyGroupExcludedAttendanceDates_(groupId), year, today),
+      places:ponyGroupAnnualPlaces_(roster, contacts, year)
+    };
+  }));
   if (request !== ponyGroupReportRequest_ || groupId !== activePonyGroupId || activePonyGroupDetailView !== 'report' || !canSeePonyGroupReport_()) return;
-  const report = ponyGroupReportAttendance_(history, roster, ponyGroupExcludedAttendanceDates_(groupId), year, today);
-  const places = ponyGroupAnnualPlaces_(roster, contacts, year);
+  if (combined) {
+    if (!groupIds.every(id => ponyGroupReportGroupIds_().includes(id))) return;
+    showPonyGroupCombinedReport_(content, download, year, reports);
+    return;
+  }
+  const {report, places} = reports[0];
   const pending = recordsAwaitingSync_(...report.sessions.map(session => ponyGroupAttendanceKey(groupId, session.date)));
   const counts = (item) => `${item.present} da · ${item.absent} fehlt · ${item.excused} entschuldigt`;
   const detail = (title, rows) => `<details class="pg-report-section"><summary>${title}</summary><ul class="pg-report-list">${rows.join('')}</ul></details>`;
@@ -27883,6 +28049,10 @@ function downloadPonyGroupReport_(groupId, year, report, places) {
     ...report.sessions.map(item => [fmtDate(item.date),item.present,item.absent,item.excused])
   ];
   if (places.length) rows.push([], ['PLZ','Wohnort','Anzahl Kinder'], ...places.map(place => [place.postcode,place.locality,place.count]));
+  downloadPonyGroupCsvFile_(rows, `Jahresbericht-${groupId}-${year}.csv`);
+}
+
+function downloadPonyGroupCsvFile_(rows, filename) {
   const safeCell = value => {
     const text = String(value ?? '');
     return ponyGroupOverviewCsvEscape(/^[\s]*[=+@-]/.test(text) ? "'" + text : text);
@@ -27890,7 +28060,7 @@ function downloadPonyGroupReport_(groupId, year, report, places) {
   const url = URL.createObjectURL(new Blob(['\ufeff' + rows.map(row => row.map(safeCell).join(';')).join('\r\n')], {type:'text/csv;charset=utf-8'}));
   const link = document.createElement('a');
   link.href = url;
-  link.download = `Jahresbericht-${groupId}-${year}.csv`;
+  link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -28702,7 +28872,6 @@ function ponyGroupBuildJournal_(wrapper, roster, group, dateStr, hasSavedContent
       <span class="pg-current-state ${pending ? 'local' : hasSavedAppointment ? 'saved' : ''}" role="status" aria-live="polite">${pending ? 'Lokal gespeichert' : hasSavedAppointment ? 'Gespeichert' : 'Noch nicht eingetragen'}</span>
     </div>
     <section class="pg-journal-section pg-activity">
-      <div class="pg-section-title"><strong>Was habt ihr gemacht?</strong></div>
       <div class="pg-activity-fields"></div>
     </section>
     <details class="pg-attendance-optional">
@@ -28764,19 +28933,6 @@ function ponyGroupBuildJournal_(wrapper, roster, group, dateStr, hasSavedContent
     notes.appendChild(label);
     notes.open ||= !!textarea.value.trim();
     section.remove();
-  }
-  const tags = activityBox.querySelector('.pony-group-content-tags');
-  if (tags) {
-    const rare = [...tags.querySelectorAll('.pg-rare-tag')];
-    if (rare.length) {
-      const details = document.createElement('details');
-      details.className='pg-rare-types';
-      details.innerHTML='<summary>Weitere Aktivitäten</summary><div class="pg-rare-options"></div>';
-      tags.parentNode.insertBefore(details, tags.nextSibling);
-      const options = details.querySelector('.pg-rare-options');
-      rare.forEach(btn=>options.appendChild(btn));
-      details.open=rare.some(btn=>btn.classList.contains('selected'));
-    }
   }
   fields.appendChild(notes);
   const entryActions = extraSection.querySelector('.pony-group-entry-actions');
@@ -28940,6 +29096,7 @@ async function renderPonyGroupAppointments() {
     const future = actualDate.getTime() > new Date().setHours(23,59,59,999);
     const relative = ponyGroupRelativeLabel(actualDateStr);
     const contentTags = normalizePonyGroupContentTags(entry && entry.tags);
+    const activityTilesId = `ponyGroupActivityTiles-${group.id}-${slotDateStr}`;
     const hasContent = !!(entry && (entry.text || entry.wishes)) || contentTags.length > 0;
     const dateChanged = actualDateStr !== slotDateStr;
     const isFocus = slotDateStr === focusSlotDateStr;
@@ -29054,10 +29211,11 @@ async function renderPonyGroupAppointments() {
               <div><strong>Aktivität auswählen</strong><small>Passend zu ${escapeHtml(group.day)}</small></div>
             </div>
 
-            <div class="pony-group-content-tags primary">
-              ${ponyGroupContentTagsFor_(group).map(tag => `<button type="button" class="pony-group-content-tag${contentTags.includes(tag) ? ' selected' : ''}" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`).join('')}
-              ${PONY_GROUP_CONTENT_TAGS.filter(tag => !ponyGroupContentTagsFor_(group).includes(tag)).map(tag => `<button type="button" class="pony-group-content-tag${contentTags.includes(tag) ? ' selected' : ''} pg-rare-tag" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`).join('')}
+            <div class="activity-tiles-heading"><strong>Was habt ihr gemacht?</strong> <span>Mehrere möglich</span></div>
+            <div class="activity-tiles" id="${escapeHtml(activityTilesId)}" role="group" aria-label="Aktivitäten der Gruppe. Mehrere möglich.">
+              ${PONY_GROUP_CONTENT_TAGS.map(tag => ponyGroupActivityTileHtml_(tag, contentTags.includes(tag), !PONY_GROUP_PRIMARY_ACTIVITY_TAGS.includes(tag))).join('')}
             </div>
+            <button type="button" class="activity-tiles-more pg-more-activities" aria-expanded="false" aria-controls="${escapeHtml(activityTilesId)}">Weitere Tätigkeiten ▾</button>
 
             <details class="pony-group-content-note-details"${entry && entry.text ? ' open' : ''}>
               <summary>Kurze Ergänzung <small>optional</small></summary>
@@ -29538,8 +29696,18 @@ async function renderPonyGroupAppointments() {
       if (noteSaveBtn) noteSaveBtn.hidden = true;
 
       contentTagButtons.forEach(tagBtn => {
-        tagBtn.onclick = () => { tagBtn.classList.toggle('selected'); markContentDirty(); };
+        tagBtn.onclick = () => {
+          setPonyGroupActivityTileSelection_(tagBtn, !tagBtn.classList.contains('selected'));
+          syncPonyGroupActivityDisclosure_(wrapper);
+          if (tagBtn.hidden) wrapper.querySelector('.pg-more-activities').focus();
+          markContentDirty();
+        };
       });
+      const moreActivities = wrapper.querySelector('.pg-more-activities');
+      moreActivities.onclick = () => {
+        moreActivities.setAttribute('aria-expanded', String(moreActivities.getAttribute('aria-expanded') !== 'true'));
+        syncPonyGroupActivityDisclosure_(wrapper);
+      };
 
       wrapper.querySelector('.pony-group-movement-add').onclick = () => {
         openMovementFromPonyGroup(group.id, actualDateStr);
@@ -29558,7 +29726,6 @@ async function renderPonyGroupAppointments() {
         }
 
         const revision = wrapper.dataset.editRevision;
-        const alreadySaved = wrapper.dataset.contentSaved === 'true';
         const btn = wrapper.querySelector('.pony-group-save');
         btn.disabled = true;
         setPonyGroupJournalState_(wrapper, 'saving', 'Speichert …');
@@ -29580,21 +29747,14 @@ async function renderPonyGroupAppointments() {
           showSaveStatus(status, 'pending', 'Ein Teil ist gespeichert. Die neuesten Änderungen noch speichern.');
           return;
         }
-        const pending = recordsAwaitingSync_(ponyGroupStorageKey(group.id, actualDateStr));
-        const successText = pending ? 'Inhalte lokal gespeichert. Werden noch übertragen.' : alreadySaved ? 'Änderungen gespeichert' : 'Gespeichert';
+        const confirmedText = actualDateStr === todayStr() ? 'Für heute gespeichert.' : `Eintrag vom ${fmtDate(actualDateStr)} gespeichert.`;
         setPonyGroupJournalState_(wrapper, 'saved', 'Gespeichert');
-        showQueuedSaveStatus_(status, [ponyGroupStorageKey(group.id, actualDateStr)], alreadySaved ? 'Änderungen gespeichert' : 'Gespeichert', successText);
+        showQueuedSaveStatus_(status, [ponyGroupStorageKey(group.id, actualDateStr)], confirmedText, 'Auf diesem Gerät gespeichert · Übertragung ausstehend.');
+        btn.textContent = 'Änderungen speichern';
         wrapper.dataset.contentDirty = 'false';
         if (wrapper.dataset.attendanceUnsaved === 'true') rememberPonyGroupEditorDraft_(wrapper, group.id);
         else removePonyGroupEditorDraft_(group.id, actualDateStr);
-        showActionToast(successText);
         updatePonyGroupTaskCards_(wrapper);
-        if (activePonyGroupId === group.id && wrapper.dataset.currentAppointment === 'true' &&
-            wrapper.isConnected && activePonyGroupEntryMode_ === 'documentation') {
-          await setPonyGroupEntryMode_('summary');
-          await renderPonyGroupAppointments();
-          document.getElementById('ponyGroupTabToday').focus({preventScroll:true});
-        }
       };
 
       const deleteBtn = wrapper.querySelector('.pony-group-delete');
@@ -29623,7 +29783,7 @@ async function renderPonyGroupAppointments() {
         wrapper.querySelector('.pony-group-wishes-textarea').value = draft.wishes;
         const draftNotes = wrapper.querySelector('.pg-content-notes');
         if (draftNotes && (draft.text || draft.wishes)) draftNotes.open = true;
-        wrapper.querySelectorAll('.pony-group-content-tag').forEach(chip => chip.classList.toggle('selected', draft.tags.includes(chip.dataset.tag)));
+        setPonyGroupActivityTiles_(wrapper, draft.tags);
         if (Array.isArray(draft.freePonyIds)) {
           const draftFree = new Set(draft.freePonyIds.map(String));
           wrapper.querySelectorAll('.pony-group-free-chip').forEach(btn => {
@@ -29719,11 +29879,15 @@ const ponyGroupDocumentationChoice = document.getElementById('ponyGroupTabToday'
 if (ponyGroupDocumentationChoice) ponyGroupDocumentationChoice.onclick = () => setPonyGroupEntryMode_('documentation');
 const ponyGroupAttendanceChoice = document.getElementById('ponyGroupTaskAttendance');
 if (ponyGroupAttendanceChoice) ponyGroupAttendanceChoice.onclick = () => setPonyGroupEntryMode_('attendance');
+const ponyGroupTopbar = document.querySelector('.topbar');
+if (ponyGroupTopbar && typeof ResizeObserver === 'function') {
+  const updatePonyGroupHeaderOffset = () => document.getElementById('ponyGroupDetail').style.setProperty(
+    '--pg-topbar-height', `${Math.ceil(ponyGroupTopbar.getBoundingClientRect().height)}px`
+  );
+  const ponyGroupHeaderObserver = new ResizeObserver(updatePonyGroupHeaderOffset);
+  ponyGroupHeaderObserver.observe(ponyGroupTopbar);
+}
 document.getElementById('ponyGroupTasksBack').onclick = () => setPonyGroupEntryMode_('summary');
-document.getElementById('ponyGroupWritingBack').onclick = async () => {
-  await setPonyGroupEntryMode_('summary');
-  document.getElementById('ponyGroupTabToday').focus();
-};
 document.getElementById('ponyGroupPreviousDates').onclick = async () => {
   ponyGroupRangeOffset = -1;
   ponyGroupFocusDate_ = '';
@@ -29751,6 +29915,7 @@ if (ponyGroupOverviewPdfBtn) ponyGroupOverviewPdfBtn.onclick = () => printPonyGr
 const ponyGroupOverviewCsvBtn = document.getElementById('ponyGroupOverviewCsvBtn');
 if (ponyGroupOverviewCsvBtn) ponyGroupOverviewCsvBtn.onclick = () => downloadPonyGroupOverviewCsv();
 document.getElementById('ponyGroupReportYear').onchange = renderPonyGroupReport_;
+document.getElementById('ponyGroupReportScope').onchange = renderPonyGroupReport_;
 
 document.getElementById('ponyGroupDetailBackBtn').onclick = () => closePonyGroupDetail();
 
@@ -35037,7 +35202,7 @@ function getRole() { return localStorage.getItem('ponyUserRole'); }
   function healthDraft_(){return {editId:editingGesId||null,base:draftClone_(draftEditBase_.health),ponyId:draftFormPony_.health||activePonyId,date:document.getElementById('gesDate')?.value||'',entryType:document.getElementById('gesEntryType')?.value||'observation',professional:document.getElementById('gesProfessional')?.value||'',note:document.getElementById('gesNote')?.value||'',author:document.getElementById('gesAuthor')?.value||'',rolle:gesRolleVal,important:!!document.getElementById('gesImportant')?.checked,audience:document.getElementById('gesAccessAudience')?.value||'all',visibilityMode:document.querySelector('#gesVisibilityMode .chip.selected')?.dataset.val||'permanent',expiresOn:document.getElementById('gesExpiresOn')?.value||'',photoDataUrl:gesPhotoDataUrl||null,photoRemoved:!!gesPhotoRemoved,oldPhotoFileId:editingGesOldPhotoFileId||null,created:editingGesCreated,ackFields:draftClone_(editingGesAckFields)};}
   function movementDraft_(){return {editId:editingBelId||null,base:draftClone_(draftEditBase_.movement),ponyId:draftFormPony_.movement||activePonyId,date:document.getElementById('belDate')?.value||'',note:document.getElementById('belNote')?.value||'',author:document.getElementById('belAuthor')?.value||'',mode:belActivityMode,activities:[...belAktivitaetVal],ground:[...belBodenarbeitVal],noMovement:[...belNoMovementVal],ort:belOrtVal,gruppe:belGruppeVal,kontext:belKontextVal,ponyGroupId:belPonyGroupId,duration:readDuration('belDurationCustom',belDurationVal),scale:belScaleVal,ponyIds:[...belBatchPonyIds],individualDurations:[...belIndividualDurations_.entries()],pendingBatch:draftClone_(belPendingBatchSave),created:editingBelCreated};}
   function todoDraft_(){return {editId:todoEditingId||null,base:draftClone_(draftEditBase_.todo),text:document.getElementById('todoText')?.value||'',assignee:todoAssigneeSelected,extraAssignees:[...todoAssigneeExtras_],priority:document.getElementById('todoPriority')?.value||'normal',due:document.getElementById('todoDueDate')?.value||'',weekly:!!document.getElementById('todoWeekly')?.checked,week:document.getElementById('todoScheduledWeek')?.value||'',days:[...document.querySelectorAll('#todoScheduleDays input:checked')].map(x=>x.value),existingMedia:draftClone_(todoExistingMedia),pendingMedia:draftClone_(todoPendingMedia),removedMedia:draftClone_(todoRemovedMedia)};}
-  function noticeDraft_(){return {writerRole:getRole(),editId:editingInfoId||null,base:draftClone_(draftEditBase_.notice),text:document.getElementById('infoText')?.value||'',author:document.getElementById('infoAuthor')?.value||'',audience:infoVisibilityAudience({visibilityAudience:document.getElementById('infoAccessAudience')?.value}),visibilityMode:document.querySelector('#infoVisibilityMode .chip.selected')?.dataset.val||'permanent',expiresOn:document.getElementById('infoExpiresOn')?.value||'',created:editingInfoCreated,date:editingInfoDate,reactions:draftClone_(editingInfoReactions),comments:draftClone_(editingInfoComments),existingMedia:draftClone_(infoExistingMedia),pendingMedia:draftClone_(infoPendingMedia),removedMedia:draftClone_(infoRemovedMedia),voiceDataUrl:voiceDataUrl||null,voiceRemoved:!!voiceRemoved,oldAudioFileId:editingInfoOldAudioFileId||null};}
+  function noticeDraft_(){return {writerRole:getRole(),editId:editingInfoId||null,base:draftClone_(draftEditBase_.notice),text:document.getElementById('infoText')?.value||'',author:document.getElementById('infoAuthor')?.value||'',audience:selectedInfoAudience_(),visibilityMode:document.querySelector('#infoVisibilityMode .chip.selected')?.dataset.val||'permanent',expiresOn:document.getElementById('infoExpiresOn')?.value||'',created:editingInfoCreated,date:editingInfoDate,reactions:draftClone_(editingInfoReactions),comments:draftClone_(editingInfoComments),existingMedia:draftClone_(infoExistingMedia),pendingMedia:draftClone_(infoPendingMedia),removedMedia:draftClone_(infoRemovedMedia),voiceDataUrl:voiceDataUrl||null,voiceRemoved:!!voiceRemoved,oldAudioFileId:editingInfoOldAudioFileId||null};}
   function meaningfulDraft_(kind,data){
     if(!data)return false;
     if(data.editId){
@@ -35099,7 +35264,7 @@ function getRole() { return localStorage.getItem('ponyUserRole'); }
   async function restoreNoticeDraft_(d){
     if(!noticeDraftAllowed_(d))return;
     if(d.editId&&d.base)await fillInfoForm(d.base);
-    editingInfoId=d.editId||null;editingInfoCreated=d.created||d.base?.created||null;editingInfoDate=d.date||d.base?.date||null;editingInfoReactions=draftClone_(d.reactions);editingInfoComments=draftClone_(d.comments);document.getElementById('infoText').value=d.text||'';document.getElementById('infoAuthor').value=d.author||document.getElementById('infoAuthor').value;document.getElementById('infoAccessAudience').value=infoVisibilityAudience({visibilityAudience:d.audience||d.base?.visibilityAudience});restoreExpiryDraft_('info',d);infoExistingMedia=draftClone_(d.existingMedia||[]);infoPendingMedia=draftClone_(d.pendingMedia||[]);infoRemovedMedia=draftClone_(d.removedMedia||[]);renderInfoMediaPicker_();voiceDataUrl=d.voiceDataUrl||null;voiceRemoved=!!d.voiceRemoved;editingInfoOldAudioFileId=d.oldAudioFileId||null;
+    editingInfoId=d.editId||null;editingInfoCreated=d.created||d.base?.created||null;editingInfoDate=d.date||d.base?.date||null;editingInfoReactions=draftClone_(d.reactions);editingInfoComments=draftClone_(d.comments);document.getElementById('infoText').value=d.text||'';document.getElementById('infoAuthor').value=d.author||document.getElementById('infoAuthor').value;setInfoAudience_(d.audience||d.base?.visibilityAudience);restoreExpiryDraft_('info',d);infoExistingMedia=draftClone_(d.existingMedia||[]);infoPendingMedia=draftClone_(d.pendingMedia||[]);infoRemovedMedia=draftClone_(d.removedMedia||[]);renderInfoMediaPicker_();voiceDataUrl=d.voiceDataUrl||null;voiceRemoved=!!d.voiceRemoved;editingInfoOldAudioFileId=d.oldAudioFileId||null;
     const old=document.getElementById('voicePreviewFrame');if(old)old.remove();const frame=document.createElement('audio');frame.id='voicePreviewFrame';frame.className='voice-player';frame.controls=true;if(voiceDataUrl){frame.src=voiceDataUrl;}else if(editingInfoOldAudioFileId&&!voiceRemoved){frame.dataset.secureMediaId=editingInfoOldAudioFileId;hydrateSecureMediaElement_(frame);}document.getElementById('voicePreview').prepend(frame);document.getElementById('voicePreview').style.display=voiceDataUrl||editingInfoOldAudioFileId&&!voiceRemoved?'block':'none';setInfoComposeOpen(true);
   }
   function draftKindForScreen_(name){if(name==='gesundheitDetailScreen')return'health';if(name==='bewegungDetailScreen')return'movement';if(name==='todoScreen')return'todo';if(name==='infosScreen'&&currentInfoPanel==='notices')return'notice';return null;}
@@ -38254,7 +38419,7 @@ function getRole() { return localStorage.getItem('ponyUserRole'); }
         if(area.value.trim()&&!await appConfirm('Die aktuelle Inhaltsnotiz durch eine Vorlage aus diesem Plan ersetzen?'))return;
         if(previousOwner!==owner()||!validOwner())return;
         area.value=[plan.title,plan.focusText].filter(Boolean).join('\n');
-        wrapper.querySelectorAll('.pony-group-content-tag').forEach(chip=>chip.classList.toggle('selected',plan.tags.includes(chip.dataset.tag)));
+        setPonyGroupActivityTiles_(wrapper, plan.tags);
         area.dispatchEvent(new Event('input',{bubbles:true}));installGoalControls();
         showActionToast('Vorlage übernommen. An das tatsächlich Durchgeführte anpassen, geübte Ziele markieren und dann speichern.');
       };
@@ -39012,7 +39177,7 @@ body { background:var(--bg) !important; color:var(--text) !important; }
 
 <style id="movement-activity-colors-v12512">
 /* Ein Farbsystem für die Tätigkeit – bewusst gedeckt, unabhängig vom Pony. */
-#bewegungDetailScreen {
+#bewegungDetailScreen, #ponyGroupDetail {
   --tone-ride:#4E7763; --tone-ride-soft:#E5F0E8;
   --tone-walk:#557F98; --tone-walk-soft:#E8F0F5;
   --tone-lunge:#A37D45; --tone-lunge-soft:#F5EEDF;
@@ -39045,15 +39210,16 @@ body { background:var(--bg) !important; color:var(--text) !important; }
 #bewegungDetailScreen .movement-kind-location, #bewegungDetailScreen .movement-kind-context { font:600 11px/1.35 var(--font-display); color:#78857C; }
 #bewegungDetailScreen .movement-entry-row { background:#fff; }
 #bewegungDetailScreen .movement-day-head { background:#F6F8F5; }
-#bewegungDetailScreen #belQuickTypes button.selected { background:var(--brand-movement-soft) !important; }
-#bewegungDetailScreen #belQuickTypes button[data-quick="Reiten"] { --quick-color:var(--tone-ride); --quick-soft:var(--tone-ride-soft); }
-#bewegungDetailScreen #belQuickTypes button[data-quick="Spaziergang / Führen"] { --quick-color:var(--tone-walk); --quick-soft:var(--tone-walk-soft); }
-#bewegungDetailScreen #belQuickTypes button[data-quick="Longieren"] { --quick-color:var(--tone-lunge); --quick-soft:var(--tone-lunge-soft); }
-#bewegungDetailScreen #belQuickTypes button[data-quick="Bodenarbeit"] { --quick-color:var(--tone-ground); --quick-soft:var(--tone-ground-soft); }
-#bewegungDetailScreen #belQuickTypes button[data-quick="Freiarbeit"] { --quick-color:var(--tone-freework); --quick-soft:var(--tone-freework-soft); }
-#bewegungDetailScreen #belQuickTypes button[data-quick="Kutsche / Fahren"] { --quick-color:var(--tone-drive); --quick-soft:var(--tone-drive-soft); }
-#bewegungDetailScreen #belQuickTypes button[data-quick="Sonstige Bewegung"] { --quick-color:var(--tone-other); --quick-soft:var(--tone-other-soft); }
-#bewegungDetailScreen #belQuickTypes button.selected { background:var(--quick-soft) !important; border-color:var(--quick-color) !important; color:var(--quick-color) !important; box-shadow:inset 0 0 0 .5px var(--quick-color) !important; }
+:is(#bewegungDetailScreen,#ponyGroupDetail) .activity-tiles > [data-quick="Reiten"] { --quick-color:var(--tone-ride); --quick-soft:var(--tone-ride-soft); }
+:is(#bewegungDetailScreen,#ponyGroupDetail) .activity-tiles > [data-quick="Longieren"] { --quick-color:var(--tone-lunge); --quick-soft:var(--tone-lunge-soft); }
+:is(#bewegungDetailScreen,#ponyGroupDetail) .activity-tiles > [data-quick="Bodenarbeit"] { --quick-color:var(--tone-ground); --quick-soft:var(--tone-ground-soft); }
+:is(#bewegungDetailScreen,#ponyGroupDetail) .activity-tiles > [data-quick="Freiarbeit"] { --quick-color:var(--tone-freework); --quick-soft:var(--tone-freework-soft); }
+:is(#bewegungDetailScreen,#ponyGroupDetail) .activity-tiles > [data-quick="Spiel / Theorie"] { --quick-color:var(--tone-freework); --quick-soft:var(--tone-freework-soft); }
+:is(#bewegungDetailScreen,#ponyGroupDetail) .activity-tiles > [data-quick="Kutsche / Fahren"] { --quick-color:var(--tone-drive); --quick-soft:var(--tone-drive-soft); }
+:is(#bewegungDetailScreen,#ponyGroupDetail) .activity-tiles > [data-quick="Sonstige Bewegung"] { --quick-color:var(--tone-other); --quick-soft:var(--tone-other-soft); }
+:is(#bewegungDetailScreen,#ponyGroupDetail) .activity-tiles > [data-quick="Sonstiges"] { --quick-color:var(--tone-other); --quick-soft:var(--tone-other-soft); }
+:is(#bewegungDetailScreen,#ponyGroupDetail) .activity-tiles > [data-quick="Stallarbeit"] { --quick-color:var(--tone-other); --quick-soft:var(--tone-other-soft); }
+:is(#bewegungDetailScreen,#ponyGroupDetail) .activity-tiles > [data-quick="Putzen / Pflege"] { --quick-color:#795A33; --quick-soft:#F6EBDD; }
 /* Weniger visuelle Kartenebenen: eine Wochenzeile und eine schmale Summe. */
 #bewegungDetailScreen #belWeekCard { padding:16px !important; border:1px solid #DAE5DC !important; border-radius:18px !important; box-shadow:0 4px 15px rgba(38,58,44,.04) !important; }
 #bewegungDetailScreen #belWeekCard .week-nav { margin-bottom:14px; }
@@ -39118,8 +39284,22 @@ body { background:var(--bg) !important; color:var(--text) !important; }
 #bewegungDetailScreen #belOrt.bel-location-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:9px !important; }
 #bewegungDetailScreen #belOrt .chip { min-height:52px !important; background:#F3F7F9 !important; border-color:#BDD0DA !important; color:#3A6277 !important; font-size:13px !important; border-radius:11px !important; }
 #bewegungDetailScreen #belOrt .chip.selected { background:#DAEAF4 !important; border:2px solid #2B6D99 !important; color:#205B81 !important; box-shadow:none !important; }
-#bewegungDetailScreen #belQuickTypes { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:9px !important; }
-#bewegungDetailScreen #belQuickTypes button[data-quick] { min-height:58px !important; font-size:14px !important; border-radius:12px !important; }
+:is(#bewegungDetailScreen,#ponyGroupDetail) .activity-tiles { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:9px !important; }
+:is(#bewegungDetailScreen,#ponyGroupDetail) .activity-tiles-heading {
+ display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 8px; margin:0 0 7px !important;
+ color:#263E31 !important; font:750 14px/1.3 var(--font-display) !important;
+}
+:is(#bewegungDetailScreen,#ponyGroupDetail) .activity-tiles-heading strong { font-weight:inherit; }
+:is(#bewegungDetailScreen,#ponyGroupDetail) .activity-tiles-heading > span {
+ margin:0; color:var(--text-tertiary); font:500 10.5px/1.3 var(--font-display);
+}
+:is(#bewegungDetailScreen,#ponyGroupDetail) .activity-tiles > [hidden] { display:none !important; }
+:is(#bewegungDetailScreen,#ponyGroupDetail) .activity-tiles > button[data-quick] {
+ min-width:0; min-height:58px !important; border-radius:12px !important;
+ padding:8px; position:relative; cursor:pointer; text-align:center;
+ font:730 14px/1.3 var(--font-display) !important; overflow-wrap:anywhere; white-space:normal;
+}
+:is(#bewegungDetailScreen,#ponyGroupDetail) .activity-tiles > button:focus-visible { outline:3px solid #AAC6B0; outline-offset:3px; }
 #bewegungDetailScreen #belMovementOptions, #bewegungDetailScreen #belSingleDurationSection { margin-top:14px !important; padding-top:0 !important; }
 #bewegungDetailScreen #belDurationChips { display:grid !important; grid-template-columns:repeat(5,minmax(0,1fr)) !important; gap:7px !important; }
 #bewegungDetailScreen #belDurationChips .chip { min-width:0 !important; min-height:49px !important; padding:9px 2px !important; font-size:12px !important; background:#F7F7F3 !important; border-color:#D7DDD4 !important; border-radius:10px !important; }
@@ -39255,22 +39435,20 @@ body { background:var(--bg) !important; color:var(--text) !important; }
 </style>
 <style id="movement-realworld-clarity-v12518">
 /* Distinct color at first sight (and selected state through a visible border/tick). */
-#bewegungDetailScreen #belQuickTypes button[data-quick="Führen"],
-#bewegungDetailScreen #belQuickTypes button[data-quick="Spaziergang"],
-#bewegungDetailScreen #belQuickTypes button[data-quick="Spaziergang / Führen"] {
+:is(#bewegungDetailScreen,#ponyGroupDetail) .activity-tiles > :is([data-quick="Führen"],[data-quick="Spaziergang"],[data-quick="Spaziergang / Führen"]) {
  --quick-color:#33799F;--quick-soft:#E3F0F9;
 }
-#bewegungDetailScreen #belQuickTypes button[data-quick="Führen"] { --quick-color:#28746F; --quick-soft:#DDF0EC; }
-#bewegungDetailScreen #belQuickTypes button[data-quick] {
+:is(#bewegungDetailScreen,#ponyGroupDetail) .activity-tiles > [data-quick="Führen"] { --quick-color:#28746F; --quick-soft:#DDF0EC; }
+:is(#bewegungDetailScreen,#ponyGroupDetail) .activity-tiles > button[data-quick] {
  background:var(--quick-soft) !important; color:var(--quick-color) !important;
- border-color:color-mix(in srgb,var(--quick-color) 45%,white) !important;
+ border:1.5px solid color-mix(in srgb,var(--quick-color) 45%,white) !important;
 }
-#bewegungDetailScreen #belQuickTypes button[data-quick].selected {
+:is(#bewegungDetailScreen,#ponyGroupDetail) .activity-tiles > button[data-quick].selected {
  background:var(--quick-color) !important; color:#fff !important;
  border:2px solid var(--quick-color) !important;
  box-shadow:0 0 0 2px #fff inset !important;
 }
-#bewegungDetailScreen #belQuickTypes button[data-quick].selected::after { content:'✓' !important; color:#fff !important; font-weight:800 !important; }
+:is(#bewegungDetailScreen,#ponyGroupDetail) .activity-tiles > button[data-quick].selected::after { content:'✓'; position:absolute; right:8px; top:3px; color:#fff; font-size:12px; font-weight:800; }
 #bewegungDetailScreen .bel-movement-health-hint {
  border:1px solid #D9AB9C !important; border-left:4px solid #B56047 !important;
  background:#FFF7F1 !important; color:#703C2D !important;
@@ -39504,7 +39682,11 @@ body { background:var(--bg) !important; color:var(--text) !important; }
 #bewegungDetailScreen #belNoMovement .chip[data-val="Putzen / Pflege"].selected { background:#587887 !important; border-color:#587887 !important; }
 #bewegungDetailScreen #belNoMovement .chip[data-val="Massage / Dehnen"].selected { background:#8A6470 !important; border-color:#8A6470 !important; }
 #bewegungDetailScreen #belNoMovement .chip[data-val="Sonstiges ohne Bewegung"].selected { background:#697168 !important; border-color:#697168 !important; }
-#bewegungDetailScreen .bel-more-activities { color:#536C60 !important; text-decoration:underline; text-decoration-color:#B8C6BD; text-underline-offset:3px; }
+:is(#bewegungDetailScreen,#ponyGroupDetail) .activity-tiles-more {
+ display:inline-flex; align-items:center; min-height:44px; margin:4px 0; padding:8px 0;
+ border:0; background:transparent; color:#536C60 !important; cursor:pointer;
+ font:650 12.5px var(--font-display); text-decoration:underline; text-decoration-color:#B8C6BD; text-underline-offset:3px;
+}
 @media(max-width:390px) {
   #bewegungDetailScreen #belPrimaryActions { gap:5px !important; }
   #bewegungDetailScreen .bel-primary-choice { min-height:66px !important; padding:8px 4px !important; }
@@ -39957,6 +40139,31 @@ body.role-ehrenamt-mode #gesundheitDetailScreen #gesMoreDetails {
 }
 #infosScreen .notice-board .notice-board-add.app-compose-toggle:hover {background:#2D534B !important}
 #infosScreen .notice-board .info-compose-wrap {margin:0 0 16px;padding:0;border:0}
+#infosScreen .info-audience-picker {
+  min-inline-size:0; margin:14px 0 16px; padding:0; border:0;
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
+}
+#infosScreen .info-audience-picker legend {
+  padding:0; margin-bottom:7px; color:var(--text); font-weight:700; font-size:14px;
+}
+#infosScreen .info-audience-picker label {
+  display:flex; align-items:center; gap:9px; min-height:48px; min-width:0;
+  margin:0; padding:9px 11px; border:1px solid #D0DDD4; border-radius:11px;
+  background:#F8FAF8; color:#324A40; cursor:pointer; font:650 13px/1.35 var(--font-display);
+  overflow-wrap:anywhere; letter-spacing:normal; text-transform:none;
+}
+#infosScreen .info-audience-picker label:has(input:checked) {
+  color:#2E5248; background:#E4EEE8; border-color:#4B7463;
+  box-shadow:inset 0 0 0 1px #4B7463;
+}
+#infosScreen .info-audience-picker input {
+  flex:none; width:17px; height:17px; min-height:0; margin:0; padding:0;
+  accent-color:#365E56;
+}
+#infosScreen .info-audience-picker label:has(input:focus-visible) {
+  outline:2px solid #365E56; outline-offset:2px;
+}
+@media(max-width:520px) { #infosScreen .info-audience-picker { grid-template-columns:minmax(0,1fr); } }
 #infosScreen .notice-board .notice-board-list {margin-top:15px}
 @media(max-width:520px) {
   #bewegungDetailScreen #belFormToggle,
