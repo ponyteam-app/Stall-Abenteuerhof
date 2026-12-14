@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<!-- Standalone-Ausgabe der optimierten App-Version 1.25.82. -->
+<!-- Standalone-Ausgabe der optimierten App-Version 1.25.83. -->
 <style>
  .home-personal-inbox{margin:10px 0 18px;padding:13px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
 .home-personal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -24,9 +24,9 @@
 <title>Stall Abenteuerhof</title>
 
 
-<link rel="icon" type="image/png" href="icon-192.png?v=1.25.82">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1.25.82">
-<link rel="manifest" href="manifest.webmanifest?v=1.25.82">
+<link rel="icon" type="image/png" href="icon-192.png?v=1.25.83">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1.25.83">
+<link rel="manifest" href="manifest.webmanifest?v=1.25.83">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -8282,6 +8282,10 @@
   #ponyGroupNupianImport input { width:100%; min-width:0; }
   #ponyGroupNupianPreview { overflow-wrap:anywhere; }
   #ponyGroupNupianPreview ul { padding-inline-start:24px; }
+  #ponyGroupNupianPreview .nupian-match-list { display:grid; gap:10px; padding:0; list-style:none; }
+  .nupian-match-list li:has(select) { padding:10px 12px; border:1px solid var(--border); border-radius:12px; }
+  .nupian-match-list label { display:grid; gap:6px; }
+  .nupian-match-list select { max-width:100%; min-width:0; }
   .pg-contact-call { display:inline-flex; align-items:center; min-height:44px; margin-inline-start:6px; color:#285C43; font-weight:700; }
   @media (max-width:520px) {
     #ponyGroupNupianImport .pony-group-roster-add-grid { grid-template-columns:minmax(0,1fr); }
@@ -11956,7 +11960,7 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
 <div class="topbar">
   <div class="topbar-inner">
     <div class="topbar-brand-row">
-      <img class="topbar-logo" src="./icon-192.png?v=1.25.82" alt="Abenteuerhof Freiburg">
+      <img class="topbar-logo" src="./icon-192.png?v=1.25.83" alt="Abenteuerhof Freiburg">
       <div class="topbar-brand-copy">
         <div class="eyebrow">ABENTEUERHOF FREIBURG</div>
         <button type="button" class="brand-home-btn" id="brandHomeBtn" aria-label="Zur Startseite">Stall Abenteuerhof</button>
@@ -12912,6 +12916,8 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
   <div class="detail-sub" id="changelogVersionLabel">Stall Abenteuerhof · Version 1.25.11 · 24.10.2026</div>
 
   <div class="card changelog-card">
+    <div class="changelog-version">Version 1.25.83</div>
+    <p>Beim Nupian-Import kannst du vorhandene Kinder zuordnen und ihre Anwesenheiten behalten. Die Vorschau erkennt weitere Telefonspalten.</p>
     <div class="changelog-version">Version 1.25.82</div>
     <p>Der Nupian-Import erkennt Komma, Semikolon und Tabulator als Spaltentrenner. Leerzeichen um in Anführungszeichen gesetzte Felder sind erlaubt.</p>
     <div class="changelog-version">Version 1.25.81</div>
@@ -16736,7 +16742,7 @@ function updateThemePresetSelection(colors) {
 }
 
 
-const STALL_APP_VERSION = '1.25.82';
+const STALL_APP_VERSION = '1.25.83';
 const STALL_APP_VERSION_DATE = "14.12.2026";
 (function syncVersionLabels_() {
   const versionText = `Version ${STALL_APP_VERSION} · ${STALL_APP_VERSION_DATE}`;
@@ -24796,8 +24802,10 @@ function parsePonyGroupNupianRows_(csv) {
   }
   if (!rows) throw new Error('Bitte die Nupian-Teilnehmerliste als CSV mit „Vorname“ und „Nachname“ exportieren.');
   const first = headers.indexOf('vorname'), last = headers.indexOf('nachname');
-  const mobile = headers.findIndex(header => ['handy','mobil','handynummer','mobiltelefon'].includes(header));
-  const phone = headers.findIndex(header => ['telefon','telefonnummer','telefon (mobil)'].includes(header));
+  const mobile = /\b(?:handy(?:nummer)?|mobil(?:telefon|nummer)?|mobile)\b/;
+  const telephone = /\b(?:telefon(?:nummer)?|tel|phone|rufnummer|notfall(?:telefon|nummer))\b/;
+  const phoneColumns = headers.map((header, index) => ({index, priority:mobile.test(header) ? 2 : telephone.test(header) ? 1 : 0}))
+    .filter(column => column.priority).sort((a,b) => b.priority - a.priority);
   const postcode = headers.findIndex(header => ['plz','postleitzahl'].includes(header));
   const locality = headers.findIndex(header => ['wohnort','ort'].includes(header));
   const names = new Map();
@@ -24805,25 +24813,41 @@ function parsePonyGroupNupianRows_(csv) {
     if (!row.some(value => value.trim())) continue;
     if (row.length !== headers.length) throw new Error('Mindestens eine Zeile hat eine andere Spaltenzahl als die Überschrift. Bitte exportiere die Teilnehmerliste erneut.');
     if (!row[first]?.trim() || !row[last]?.trim()) throw new Error('Mindestens eine Zeile hat keinen vollständigen Namen.');
-    const name = `${row[first]} ${row[last]}`.normalize('NFC').trim().replace(/\s+/g,' ');
+    const firstName = row[first].trim();
+    const name = `${firstName} ${row[last]}`.normalize('NFC').trim().replace(/\s+/g,' ');
     if (name.length > 150) throw new Error('Mindestens ein Name ist ungewöhnlich lang. Bitte die CSV prüfen.');
     if (names.has(ponyNupianNameKey_(name))) throw new Error('Die Liste enthält einen Namen mehrfach. Bitte die Teilnehmerliste prüfen.');
     names.set(ponyNupianNameKey_(name), {
       name,
-      phone:String(row[mobile]?.trim() || row[phone] || '').trim().slice(0,100),
+      firstName,
+      phone:phoneColumns.map(({index}) => ponyContactPhone_(row[index])).find(Boolean) || '',
       postcode:String(row[postcode] || '').trim().slice(0,12),
       locality:String(row[locality] || '').trim().slice(0,100)
     });
   }
   if (!names.size) throw new Error('In der Datei stehen keine Teilnehmer:innen.');
-  return [...names.values()];
+  return {rows:[...names.values()], hasPhoneColumn:phoneColumns.length > 0};
 }
 
 function ponyNupianNameKey_(name) {
   return String(name).normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('de-DE');
 }
 
-function planPonyGroupNupianImport_(roster, names, from, newId) {
+function ponyNupianMatchOptions_(roster, rows, from) {
+  const active = roster.filter(person => person.type === 'child' && ponyRosterActiveOn_(person, from));
+  const existing = new Set(roster.filter(person => person.type === 'child' &&
+    (ponyRosterActiveOn_(person, from) || person.activeUntil === from)).map(person => ponyNupianNameKey_(person.name)));
+  const incoming = new Set(rows.map(row => ponyNupianNameKey_(row.name)));
+  const candidates = new Map();
+  for (const person of active) {
+    const key = ponyNupianNameKey_(person.name);
+    if (!incoming.has(key)) candidates.set(key, [...(candidates.get(key) || []), person]);
+  }
+  return rows.map(row => existing.has(ponyNupianNameKey_(row.name)) ? [] :
+    candidates.get(ponyNupianNameKey_(row.firstName)) || []);
+}
+
+function planPonyGroupNupianImport_(roster, names, from, newId, renamed = new Map()) {
   if (roster.some(person => person.activeFrom > from || person.activeUntil > from)) {
     throw new Error('Für ein späteres Datum gibt es schon einen Listenwechsel. Wähle dieses oder ein neueres Datum.');
   }
@@ -24836,6 +24860,8 @@ function planPonyGroupNupianImport_(roster, names, from, newId) {
     if (activeMatches.has(key)) throw new Error('Zwei Kinder in der Gruppe haben denselben Namen. Bitte prüfe die Personenliste.');
     activeMatches.add(key);
     if (nextNames.delete(key)) return person;
+    const name = renamed.get(person.id);
+    if (name && nextNames.delete(ponyNupianNameKey_(name))) return {...person, name};
     archived++;
     return {...person, activeUntil:from};
   });
@@ -31294,7 +31320,9 @@ function clearPonyGroupNupianPreview_() {
   const preview = document.getElementById('ponyGroupNupianPreview');
   preview.replaceChildren();
   preview.hidden = true;
-  document.getElementById('ponyGroupNupianSave').hidden = true;
+  const button = document.getElementById('ponyGroupNupianSave');
+  button.hidden = true;
+  button.textContent = 'Jahresliste übernehmen';
   showSaveStatus(document.getElementById('ponyGroupNupianStatus'), '', '');
 }
 
@@ -31314,28 +31342,82 @@ async function previewPonyGroupNupian_() {
     let csv;
     try { csv = new TextDecoder('utf-8', {fatal:true}).decode(bytes); }
     catch (e) { csv = new TextDecoder('windows-1252').decode(bytes); }
-    const rows = parsePonyGroupNupianRows_(csv);
+    const {rows, hasPhoneColumn} = parsePonyGroupNupianRows_(csv);
     const names = rows.map(row => row.name);
     const raw = await storageGet(ponyGroupRosterKey(groupId));
     const roster = raw ? normalizePonyGroupRoster(JSON.parse(raw)) : [];
-    const plan = planPonyGroupNupianImport_(roster, names, from, () => 'child-' + crypto.randomUUID());
     if (!isCurrent()) return;
     const preview = document.getElementById('ponyGroupNupianPreview');
+    const button = document.getElementById('ponyGroupNupianSave');
     const heading = document.createElement('p');
-    heading.textContent = `${names.length} Kinder · ${plan.added} neu · ${plan.archived} wechseln in den Verlauf`;
+    heading.setAttribute('aria-live', 'polite');
     const hasContactData = rows.some(row => row.phone || row.locality || row.postcode);
     const contactSummary = document.createElement('p');
-    contactSummary.textContent = `${rows.filter(row => ponyContactPhone_(row.phone)).length} anrufbare Telefonnummern · ${rows.filter(row => row.locality || row.postcode).length} Ortsangaben`;
-    const list = document.createElement('ul');
-    for (const name of names) {
-      const item = document.createElement('li');
-      item.textContent = name;
-      list.appendChild(item);
+    const phoneCount = rows.filter(row => row.phone).length;
+    const phoneSummary = phoneCount ? `${phoneCount} anrufbare Telefonnummern` :
+      (hasPhoneColumn ? 'Keine anrufbaren Nummern in den Telefonspalten' : 'Keine Telefonspalte erkannt');
+    contactSummary.textContent = `${phoneSummary} · ${rows.filter(row => row.locality || row.postcode).length} Ortsangaben`;
+    const matchOptions = ponyNupianMatchOptions_(roster, rows, from);
+    const suggestionCounts = new Map();
+    for (const options of matchOptions) {
+      for (const person of options) suggestionCounts.set(person.id, (suggestionCounts.get(person.id) || 0) + 1);
     }
-    preview.append(heading,contactSummary,list);
+    const matchHint = document.createElement('p');
+    matchHint.textContent = 'Prüfe, welche Kinder schon zur Gruppe gehören. Bei einer Zuordnung bleiben ihre bisherigen Anwesenheiten erhalten.';
+    const list = document.createElement('ul');
+    const choices = [];
+    list.className = 'nupian-match-list';
+    const updatePlan = () => {
+      if (!isCurrent()) return;
+      ponyNupianPreview_ = null;
+      button.hidden = true;
+      const renamed = new Map();
+      for (const {select, name, options} of choices) {
+        if (select.selectedIndex === 0) {
+          heading.textContent = 'Bitte prüfe die offenen Zuordnungen.';
+          return;
+        }
+        const person = options[select.selectedIndex - 2];
+        if (!person) continue;
+        if (renamed.has(person.id)) {
+          heading.textContent = 'Ein bestehendes Kind ist zweimal ausgewählt. Bitte prüfe die Zuordnungen.';
+          return;
+        }
+        renamed.set(person.id, name);
+      }
+      let plan;
+      try {
+        plan = planPonyGroupNupianImport_(roster, names, from, () => 'child-' + crypto.randomUUID(), renamed);
+      } catch (error) {
+        heading.textContent = error.message;
+        return;
+      }
+      heading.textContent = `${names.length} Kinder · ${names.length - plan.added} bleiben in der Liste · ${plan.added} neu · ${plan.archived} wechseln in den Verlauf`;
+      ponyNupianPreview_ = {groupId, from, raw, roster:plan.roster, rows, hasContactData};
+      button.textContent = renamed.size ? 'Zuordnungen und Jahresliste übernehmen' : 'Jahresliste übernehmen';
+      button.hidden = false;
+    };
+    rows.forEach(({name}, index) => {
+      const item = document.createElement('li');
+      const options = matchOptions[index];
+      if (options.length) {
+        const select = document.createElement('select');
+        select.append(new Option('Zuordnung wählen'), new Option('Als neues Kind aufnehmen'));
+        for (const person of options) select.append(new Option(`Vorhanden: ${person.name}`));
+        if (options.length === 1 && suggestionCounts.get(options[0].id) === 1) select.selectedIndex = 2;
+        select.onchange = updatePlan;
+        const label = document.createElement('label');
+        label.append(name, select);
+        item.append(label);
+        choices.push({select, name, options});
+      } else item.textContent = name;
+      list.appendChild(item);
+    });
+    updatePlan();
+    preview.append(heading,contactSummary);
+    if (choices.length) preview.append(matchHint);
+    preview.append(list);
     preview.hidden = false;
-    ponyNupianPreview_ = {groupId, from, raw, roster:plan.roster, rows, hasContactData};
-    document.getElementById('ponyGroupNupianSave').hidden = false;
   } catch (error) {
     if (isCurrent()) showSaveStatus(status, 'error', 'Vorschau nicht möglich. ' + error.message);
   }
