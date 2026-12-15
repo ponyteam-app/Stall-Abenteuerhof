@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<!-- Standalone-Ausgabe der optimierten App-Version 1.25.86. -->
+<!-- Standalone-Ausgabe der optimierten App-Version 1.25.87. -->
 <style>
  .home-personal-inbox{margin:10px 0 18px;padding:13px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
 .home-personal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -24,9 +24,9 @@
 <title>Stall Abenteuerhof</title>
 
 
-<link rel="icon" type="image/png" href="icon-192.png?v=1.25.86">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1.25.86">
-<link rel="manifest" href="manifest.webmanifest?v=1.25.86">
+<link rel="icon" type="image/png" href="icon-192.png?v=1.25.87">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1.25.87">
+<link rel="manifest" href="manifest.webmanifest?v=1.25.87">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -11920,6 +11920,21 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
 #ponyGroupsOverview .pony-group-row.pg-today-row{background:var(--green-tint,#e9f1e8)}
 #ponyGroupsOverview .pony-group-row small{overflow-wrap:anywhere}
 #ponyGroupRecentEntries{margin:0 0 12px}
+.pg-attendance-month{padding:14px;min-width:0}
+.pg-attendance-month h2{margin:0 0 12px;font-size:19px}
+.pg-attendance-month-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.pg-attendance-month-nav button{min-width:44px;min-height:44px}
+.pg-attendance-month-table{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
+.pg-attendance-month-table table{width:100%;border-spacing:0;font-size:13px}
+.pg-attendance-month-table :is(th,td){min-width:53px;padding:8px 4px;text-align:center;border-bottom:1px solid var(--border);white-space:nowrap}
+.pg-attendance-month-table thead th{padding:0 4px;background:var(--bg)}
+.pg-attendance-month-table th:first-child{position:sticky;left:0;min-width:104px;max-width:170px;padding:8px;text-align:left;background:var(--surface,#fff);border-inline-end:1px solid var(--border);white-space:normal;overflow-wrap:anywhere}
+.pg-attendance-month-table tbody tr:last-child>*{border-bottom:0}
+.pg-attendance-month-table [data-month-date]{min-height:44px}
+.pg-attendance-month-table td[data-state="present"]{background:#E7F2E8;color:#28583A}
+.pg-attendance-month-table td[data-state="absent"]{background:#F9ECE8;color:#843B30}
+.pg-attendance-month-table td[data-state="excused"]{background:#F0F1F4;color:#4D5267}
+.pg-attendance-month-note{margin:10px 0 0;color:var(--text-secondary);font-size:12px}
 #ponyGroupRecentEntries .pony-group-recent-row{width:100%;border:0;border-top:1px solid var(--border);background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
 #ponyGroupRecentEntries .pony-group-recent-row:last-child{padding-bottom:2px}
 #ponyGroupRecentEntries .pony-group-recent-row:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
@@ -11965,7 +11980,7 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
 <div class="topbar">
   <div class="topbar-inner">
     <div class="topbar-brand-row">
-      <img class="topbar-logo" src="./icon-192.png?v=1.25.86" alt="Abenteuerhof Freiburg">
+      <img class="topbar-logo" src="./icon-192.png?v=1.25.87" alt="Abenteuerhof Freiburg">
       <div class="topbar-brand-copy">
         <div class="eyebrow">ABENTEUERHOF FREIBURG</div>
         <button type="button" class="brand-home-btn" id="brandHomeBtn" aria-label="Zur Startseite">Stall Abenteuerhof</button>
@@ -12567,6 +12582,7 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
     </div>
     <button type="button" id="ponyGroupTasksBack" class="pg-history-back" hidden>Zurück zum Termin</button>
     <div class="pg-secondary-actions">
+      <button type="button" class="pg-secondary-action" id="ponyGroupTabAttendanceMonth" data-pony-group-view="attendance-month" aria-pressed="false" hidden>Monatsübersicht</button>
       <button type="button" class="pg-secondary-action" id="ponyGroupTabOverview" data-pony-group-view="overview" aria-pressed="false">Verlauf</button>
       <details class="pg-journal-extra-nav" id="ponyGroupExtraNav">
         <summary>Mehr zur Gruppe</summary>
@@ -12584,6 +12600,16 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
       <div id="ponyGroupAppointments" class="pony-group-appointments"></div>
     </div>
     <section id="ponyGroupRecentEntries" aria-label="Die letzten drei dokumentierten Termine"></section>
+
+    <section id="ponyGroupAttendanceMonth" class="card pg-attendance-month" aria-labelledby="ponyGroupAttendanceMonthTitle" hidden>
+      <h2 id="ponyGroupAttendanceMonthTitle" tabindex="-1">Anwesenheit im Monat</h2>
+      <div class="pg-attendance-month-nav">
+        <button type="button" class="week-nav-btn" id="ponyGroupAttendanceMonthPrev" aria-label="Vorheriger Monat">‹</button>
+        <strong id="ponyGroupAttendanceMonthLabel" aria-live="polite"></strong>
+        <button type="button" class="week-nav-btn" id="ponyGroupAttendanceMonthNext" aria-label="Nächster Monat">›</button>
+      </div>
+      <div id="ponyGroupAttendanceMonthBody"></div>
+    </section>
 
     <section id="ponyGroupReportView" class="card pg-annual-report" aria-labelledby="ponyGroupReportHeading" hidden>
       <div class="pg-report-heading">
@@ -12921,6 +12947,8 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
   <div class="detail-sub" id="changelogVersionLabel">Stall Abenteuerhof · Version 1.25.11 · 24.10.2026</div>
 
   <div class="card changelog-card">
+    <div class="changelog-version">Version 1.25.87</div>
+    <p>Die Monatsübersicht zeigt die erfasste Anwesenheit direkt in der Ponygruppe. Ein Tipp auf das Datum öffnet den Termin.</p>
     <div class="changelog-version">Version 1.25.86</div>
     <p>In der Anwesenheitsliste stehen „Anrufen“ sowie „Kontakt &amp; Verlauf“ direkt beim Kind. „Letztes Mal“ steht über dem Termin. Nach dem Speichern zeigt die App, wie viele Kinder da waren und ob noch synchronisiert wird.</p>
     <div class="changelog-version">Version 1.25.85</div>
@@ -16753,8 +16781,8 @@ function updateThemePresetSelection(colors) {
 }
 
 
-const STALL_APP_VERSION = '1.25.86';
-const STALL_APP_VERSION_DATE = "14.12.2026";
+const STALL_APP_VERSION = '1.25.87';
+const STALL_APP_VERSION_DATE = "15.12.2026";
 (function syncVersionLabels_() {
   const versionText = `Version ${STALL_APP_VERSION} · ${STALL_APP_VERSION_DATE}`;
   const settingsLabel = document.getElementById('appVersionLabel');
@@ -27808,7 +27836,7 @@ function applyPonyGroupAppointmentViewMode() {
   const list = document.getElementById('ponyGroupAppointments');
   const dateSwitch = document.getElementById('ponyGroupDateSwitch');
   if (!list) return;
-  dateSwitch.hidden = ['overview','report'].includes(activePonyGroupDetailView);
+  dateSwitch.hidden = ['overview','report','attendance-month'].includes(activePonyGroupDetailView);
 
   const appointments = [...list.querySelectorAll('.pony-group-appointment')];
   const target = appointments.find(item => item.dataset.date === ponyGroupFocusDate_) || appointments.find(item => item.classList.contains('focus-appointment')) || appointments[0] || null;
@@ -27910,19 +27938,30 @@ async function setPonyGroupEntryMode_(mode) {
 
 async function setPonyGroupDetailView(view) {
   if (view === 'content') activePonyGroupEntryMode_ = 'documentation';
-  if (view === 'report' && !canSeePonyGroupReport_()) view = 'attendance';
-  activePonyGroupDetailView = ['planning','overview','report'].includes(view) ? view : 'attendance';
+  const canSeeReport = canSeePonyGroupReport_();
+  if (['report','attendance-month'].includes(view) && !canSeeReport) view = 'attendance';
+  if (view === 'attendance-month' && activePonyGroupDetailView !== view) {
+    const today = todayStr();
+    const selected = ponyGroupFocusDate_;
+    ponyGroupAttendanceMonth_ = (selected && selected <= today ? selected : today).slice(0,7);
+  }
+  activePonyGroupDetailView = ['planning','overview','report','attendance-month'].includes(view) ? view : 'attendance';
   const documentation = document.getElementById('ponyGroupDocumentationView');
   const overview = document.getElementById('ponyGroupOverviewView');
   const todayTab = document.getElementById('ponyGroupTabToday');
   const attendanceTab = document.getElementById('ponyGroupTaskAttendance');
   const overviewTab = document.getElementById('ponyGroupTabOverview');
   const reportTab = document.getElementById('ponyGroupTabReport');
-  reportTab.hidden = !canSeePonyGroupReport_();
+  reportTab.hidden = !canSeeReport;
+  const monthTab = document.getElementById('ponyGroupTabAttendanceMonth');
+  monthTab.hidden = !canSeeReport;
   const isOverview = activePonyGroupDetailView === 'overview';
   const isPlanning = activePonyGroupDetailView === 'planning';
   const isReport = activePonyGroupDetailView === 'report';
-  const isDaily = !isOverview && !isPlanning && !isReport;
+  const isMonth = activePonyGroupDetailView === 'attendance-month';
+  const isDaily = !isOverview && !isPlanning && !isReport && !isMonth;
+  document.getElementById('ponyGroupAttendanceMonth').hidden = !isMonth;
+  if (!isMonth) document.getElementById('ponyGroupAttendanceMonthBody').replaceChildren();
   document.getElementById('ponyGroupReportView').hidden = !isReport;
   if (!isDaily) document.getElementById('ponyGroupDetail').classList.remove('pg-writing');
   const planning = document.getElementById('ponyGroupPlanningView');
@@ -27954,7 +27993,8 @@ async function setPonyGroupDetailView(view) {
     [attendanceTab, isDaily && activePonyGroupEntryMode_ !== 'documentation'],
     [overviewTab, isOverview],
     [planningTab, isPlanning],
-    [reportTab, isReport]
+    [reportTab, isReport],
+    [monthTab, isMonth]
   ].forEach(([tab, selected]) => {
     if (!tab) return;
     tab.classList.toggle('selected', !!selected);
@@ -27967,6 +28007,10 @@ async function setPonyGroupDetailView(view) {
   } else if (isOverview) {
     applyPonyGroupAppointmentViewMode();
     await renderPonyGroupOverview();
+  } else if (isMonth) {
+    applyPonyGroupAppointmentViewMode();
+    await renderPonyGroupAttendanceMonth_();
+    if (activePonyGroupDetailView === 'attendance-month') document.getElementById('ponyGroupAttendanceMonthTitle').focus();
   } else if (isReport) {
     if (moreNav) moreNav.open = false;
     applyPonyGroupAppointmentViewMode();
@@ -28009,6 +28053,74 @@ function ponyGroupAnnualPlaces_(roster, contacts, year) {
 function canSeePonyGroupReport_() {
   return !!activePonyGroupId && getRole() === 'pferdeteam' && !!getTeamToken() &&
     !!window.StallAccessV122?.canPonyGroup(activePonyGroupId);
+}
+
+let ponyGroupAttendanceMonth_ = '';
+function ponyGroupMonthData_(history, roster, excluded, month, today) {
+  const knownIds = new Set(roster.map(person => person.id));
+  const children = new Set(roster.filter(person => person.type === 'child').map(person => person.id));
+  const isChild = id => children.has(id) || (!knownIds.has(id) && id.startsWith('child-'));
+  const sessions = history.filter(item => item.date <= today && !excluded.has(item.date) &&
+    Object.keys(item.statusById).some(isChild));
+  const dates = sessions.filter(item => item.date.startsWith(month + '-'));
+  const recordedIds = new Set(dates.flatMap(item => Object.keys(item.statusById).filter(isChild)));
+  const rows = roster.filter(person => person.type === 'child' &&
+    (recordedIds.has(person.id) || dates.some(item => ponyRosterActiveOn_(person, item.date))));
+  for (const id of recordedIds) {
+    if (!knownIds.has(id)) rows.push({id, name:'Ehemaliges Kind'});
+  }
+  rows.sort((a,b) => a.name.localeCompare(b.name, 'de'));
+  return {dates, rows, firstMonth:sessions[0]?.date.slice(0,7) || today.slice(0,7)};
+}
+
+function ponyGroupAttendanceMonthHtml_(dates, rows) {
+  if (!dates.length) return '<p class="pg-muted">Für diesen Monat gibt es keine erfasste Anwesenheit.</p>';
+  const labels = {present:'Da', absent:'Fehlt', excused:'Entsch.', open:'–'};
+  const descriptions = {present:'Anwesend', absent:'Fehlt', excused:'Entschuldigt', open:'Ohne Eintrag'};
+  const headings = dates.map(({date}) => {
+    const formatted = escapeHtml(ponyGroupAttendanceDateLabel(date));
+    const day = escapeHtml(date.slice(8,10) + '.' + date.slice(5,7) + '.');
+    return `<th scope="col"><button type="button" class="pg-people-link" aria-label="Anwesenheit für ${formatted} öffnen" data-month-date="${escapeHtml(date)}">${day}</button></th>`;
+  }).join('');
+  const people = rows.map(person => `<tr><th scope="row">${escapeHtml(person.name)}</th>${dates.map(item => {
+    const state = item.statusById[person.id] || 'open';
+    return `<td data-state="${state}" aria-label="${descriptions[state]}">${labels[state]}</td>`;
+  }).join('')}</tr>`).join('');
+  return `<div class="pg-attendance-month-table" tabindex="0" role="region" aria-label="Anwesenheitstabelle">
+    <table><thead><tr><th scope="col">Kind</th>${headings}</tr></thead><tbody>${people}</tbody></table>
+  </div><p class="pg-attendance-month-note">Entsch. = entschuldigt · – = ohne Eintrag</p>`;
+}
+
+async function renderPonyGroupAttendanceMonth_() {
+  const groupId = activePonyGroupId;
+  const month = ponyGroupAttendanceMonth_;
+  if (!canSeePonyGroupReport_()) return;
+  const body = document.getElementById('ponyGroupAttendanceMonthBody');
+  const previous = document.getElementById('ponyGroupAttendanceMonthPrev');
+  const next = document.getElementById('ponyGroupAttendanceMonthNext');
+  document.getElementById('ponyGroupAttendanceMonthLabel').textContent =
+    ponyGroupDateFromStr(month + '-01').toLocaleDateString('de-DE', {month:'long', year:'numeric'});
+  body.textContent = 'Anwesenheit wird geladen …';
+  const roster = await getPonyGroupRoster(groupId, '');
+  if (groupId !== activePonyGroupId || month !== ponyGroupAttendanceMonth_ ||
+      activePonyGroupDetailView !== 'attendance-month' || !canSeePonyGroupReport_()) return;
+  const today = todayStr();
+  const {dates, rows, firstMonth} = ponyGroupMonthData_(getPonyGroupAttendanceHistory(groupId),
+    roster, ponyGroupExcludedAttendanceDates_(groupId), month, today);
+  previous.disabled = month <= firstMonth;
+  next.disabled = month >= today.slice(0,7);
+  const move = offset => {
+    const date = ponyGroupDateFromStr(month + '-01');
+    date.setMonth(date.getMonth() + offset);
+    ponyGroupAttendanceMonth_ = toLocalDateStr(date).slice(0,7);
+    return renderPonyGroupAttendanceMonth_();
+  };
+  previous.onclick = () => move(-1);
+  next.onclick = () => move(1);
+  body.innerHTML = ponyGroupAttendanceMonthHtml_(dates, rows);
+  body.querySelectorAll('[data-month-date]').forEach(button => {
+    button.onclick = () => openPonyGroupAppointment_(groupId, button.dataset.monthDate, 0, 'attendance');
+  });
 }
 
 function ponyGroupReportAttendance_(history, roster, excluded, year, today) {
@@ -29974,6 +30086,7 @@ function closePonyGroupDetail() {
   activePonyGroupId = null;
   ponyGroupRangeOffset = 0;
   document.getElementById('ponyGroupDetail').style.display = 'none';
+  document.getElementById('ponyGroupAttendanceMonthBody').replaceChildren();
   document.getElementById('ponyGroupsOverview').style.display = 'block';
 
   const rosterEntry = document.getElementById('ponyGroupRosterInlineEntry');
