@@ -12954,6 +12954,8 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
   <div class="detail-sub" id="changelogVersionLabel">Stall Abenteuerhof · Version 1.25.11 · 24.10.2026</div>
 
   <div class="card changelog-card">
+    <div class="changelog-version">Version 1.25.93</div>
+    <p>„Ich übernehme“ steht bei gemeinsamen Einzelaufgaben neben den Kommentaren. Das Datum lässt sich über „Fällig“ bearbeiten.</p>
     <div class="changelog-version">Version 1.25.92</div>
     <p>Einzelaufgaben lassen sich direkt auf morgen verschieben oder übernehmen. Nach dem Abhaken steht „Rückgängig“ bereit.</p>
     <div class="changelog-version">Version 1.25.89</div>
@@ -16822,7 +16824,7 @@ function updateThemePresetSelection(colors) {
 }
 
 
-const STALL_APP_VERSION = '1.25.92';
+const STALL_APP_VERSION = '1.25.93';
 const STALL_APP_VERSION_DATE = "19.12.2026";
 (function syncVersionLabels_() {
   const versionText = `Version ${STALL_APP_VERSION} · ${STALL_APP_VERSION_DATE}`;
@@ -24147,10 +24149,8 @@ var TodoSchedule = (function () {
       const comments = (item.comments || []).length;
       const currentAssignee = todoAssignee(item);
       const assigneeOptions = [...new Set(['Alle', ...todoAssigneeOptionsCache, currentAssignee])];
-      const quickActions = !readOnly && !done && !legacySuggestion && !asNeeded && !planned && !daily && !weekly;
-      const tomorrow = TodoSchedule.add(todayStr(),1);
-      const canMoveTomorrow = quickActions && (!item.dueDate || item.dueDate < tomorrow);
-      const canClaim = quickActions && currentAssignee === 'Alle' && !!currentTodoUserName();
+      const canClaim = !readOnly && !done && !legacySuggestion && !asNeeded && !planned && !daily && !weekly &&
+        currentAssignee === 'Alle' && !!currentTodoUserName();
       div.className = `todo-compact-card todo-${priority.key}${done ? ' todo-compact-done' : ''}${overdue ? ' todo-overdue' : ''}${expanded ? ' todo-details-open' : ''}${legacySuggestion ? ' todo-legacy-suggestion' : ''}`;
       div.dataset.entryId = item.id;
       if (scheduledDate) div.dataset.taskDate=scheduledDate;
@@ -24168,6 +24168,7 @@ var TodoSchedule = (function () {
             ${planned && scheduledDate ? `<span class="todo-badge todo-due-badge${scheduledOverdue?' overdue':''}">${scheduledOverdue ? 'Überfällig' : scheduledDate === todayStr() ? 'Heute' : 'Geplant'} · ${escapeHtml(fmtDate(scheduledDate))}</span>` : ''}
             ${item.dueDate ? `<span class="todo-badge todo-due-badge${dueDateOverdue?' overdue':''}">${dueDateOverdue?'Überfällig':item.dueDate===todayStr()?'Heute':'Fällig'} · ${escapeHtml(fmtDate(item.dueDate))}</span>` : ''}
             <button type="button" class="todo-comment-count todo-comments-trigger" aria-controls="${commentPanelId}" aria-expanded="${commentsOpen}">${comments ? `${comments} ${comments===1?'Kommentar':'Kommentare'}` : 'Kommentieren'}</button>
+            ${canClaim ? '<button type="button" class="todo-comment-count todo-claim">Ich übernehme</button>' : ''}
           </div>
           ${entryMediaGridHtml_(item.media, {todo:true})}
           ${planned && !scheduledDate && !legacySuggestion ? `<div class="todo-schedule-note">${item.repeat==='weekly'?'Jede Woche · ab '+escapeHtml(fmtDate(item.scheduledWeek)):'Woche ab '+escapeHtml(fmtDate(item.scheduledWeek))}${planDates.length?' · '+progress+'/'+planDates.length+' erledigt':''}</div><div class="todo-day-completions">${planDates.map(date=>`<label><input type="checkbox" data-task-date="${date}" ${TodoSchedule.doneOn(item,date)?'checked':''} aria-label="${escapeHtml(item.text)} am ${fmtDate(date)} abhaken"><span>${TODO_SHORT_DAYS[(new Date(date+'T12:00:00Z').getUTCDay()||7)-1]} ${fmtDate(date).slice(0,5)}</span></label>`).join('')}</div>` : ''}
@@ -24182,10 +24183,6 @@ var TodoSchedule = (function () {
         <details class="todo-history-details" ${todoHistoryExpandedIds.has(item.id)?'open':''}><summary>Verlauf · ${history.length} ${history.length===1?'Erledigung':'Erledigungen'}</summary>
         ${history.length?history.map(entry=>`<div class="todo-history-row" style="padding:8px 0;border-bottom:1px solid var(--border)"><span>${escapeHtml(fmtDate(entry.date))} · ${escapeHtml(entry.by||'Unbekannt')}</span>${readOnly?'':` <button type="button" class="edit-btn todo-history-edit" data-history-id="${escapeHtml(entry.id)}">Datum ändern</button><div class="todo-history-edit-form" hidden><label>Erledigt am <input type="date" value="${escapeHtml(entry.date)}" max="${todayStr()}"></label><button type="button" class="edit-btn todo-history-save" data-history-id="${escapeHtml(entry.id)}">Speichern</button></div><button type="button" class="delete-btn todo-history-remove" data-history-id="${escapeHtml(entry.id)}">Eintrag löschen</button>`}</div>`).join(''):'<p class="field-help">Noch keine Einträge.</p>'}
         </details></div>` : ''}
-      ${canMoveTomorrow || canClaim ? `<div class="todo-quick-actions">
-        ${canMoveTomorrow ? '<button type="button" class="todo-date-shortcut todo-move-tomorrow">Auf morgen verschieben</button>' : ''}
-        ${canClaim ? '<button type="button" class="todo-date-shortcut todo-claim">Ich übernehme</button>' : ''}
-      </div>` : ''}
       <div class="todo-comments-panel" id="${commentPanelId}" ${commentsOpen?'':'hidden'}>
         ${commentsHtml(item)}
       </div>
@@ -24295,23 +24292,19 @@ var TodoSchedule = (function () {
       };
       wireComments(div,item,addTodo,renderTodoList,`todo:${item.id}`);
       const inlineState=div.querySelector('.todo-inline-save-state');
-      const moveButton = div.querySelector('.todo-move-tomorrow');
       const claimButton = div.querySelector('.todo-claim');
-      const expected = {done:item.done, repeat:item.repeat, scheduledWeek:item.scheduledWeek};
-      const runQuickAction = async (button, changes, guard, message) => {
-        button.disabled = true;
+      if (claimButton) claimButton.onclick = async () => {
+        const name = currentTodoUserName();
+        if (!name) return;
+        claimButton.disabled = true;
         try {
-          if (await updateTodoInline(item.id, changes, null, {...expected,...guard})) {
-            showActionToast(recordsAwaitingSync_(`todo:${item.id}`) ? 'Auf diesem Gerät gespeichert · Synchronisierung ausstehend' : message);
+          const expected = {done:item.done, repeat:item.repeat, scheduledWeek:item.scheduledWeek, assignee:item.assignee};
+          if (await updateTodoInline(item.id, {assignee:name}, null, expected)) {
+            showActionToast(recordsAwaitingSync_(`todo:${item.id}`) ? 'Auf diesem Gerät gespeichert · Synchronisierung ausstehend' : 'Aufgabe übernommen');
           }
         } catch (error) {
           showActionToast('Die Änderung konnte nicht gespeichert werden.');
-        } finally { button.disabled = false; }
-      };
-      if (moveButton) moveButton.onclick = () => runQuickAction(moveButton, {dueDate:TodoSchedule.add(todayStr(),1)}, {dueDate:item.dueDate}, 'Auf morgen verschoben');
-      if (claimButton) claimButton.onclick = () => {
-        const name = currentTodoUserName();
-        if (name) return runQuickAction(claimButton, {assignee:name}, {assignee:item.assignee}, 'Aufgabe übernommen');
+        } finally { claimButton.disabled = false; }
       };
       div.querySelector('.todo-inline-assignee-select').onchange = ev => updateTodoInline(item.id,{assignee:ev.target.value},inlineState);
       div.querySelector('.todo-inline-due-date').onchange = ev => updateTodoInline(item.id,{dueDate:ev.target.value},inlineState);
@@ -39636,8 +39629,6 @@ body { background:var(--bg) !important; color:var(--text) !important; }
 </style>
 <style id="todo-personal-team-redesign-v1252">
 /* Klar priorisierte, barrierearme Aufgabenoberfläche: Meine Aufgaben | Team */
-#todoScreen .todo-quick-actions { display:flex; flex-wrap:wrap; gap:4px 8px; padding:0 12px 8px; }
-#todoScreen .todo-quick-actions button { min-height:40px; }
 #todoScreen .todo-primary-navigation {margin:0 0 10px;}
 #todoScreen .todo-scope-switch {display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#E8EEE9;border:1px solid #E1E6DE;border-radius:13px;margin-bottom:13px;}
 #todoScreen .todo-scope-btn {border:0;background:transparent;border-radius:10px;min-height:45px;color:#59695E;font:700 13.5px var(--font-display);cursor:pointer;transition:background .13s,box-shadow .13s;}
