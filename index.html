@@ -13967,7 +13967,7 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
             <div class="todo-assignee-picker" id="todoAssigneePicker"></div>
           </div>
           <div class="todo-core-field">
-            <label for="todoDueDate">Fällig</label>
+            <label class="simple-check"><input type="checkbox" id="todoAsNeeded"> Wiederkehrend nach Bedarf</label><p class="field-help">Bleibt bestehen und speichert jede Erledigung im Verlauf.</p><label for="todoDueDate">Fällig</label>
             <div class="todo-due-row">
               <input type="date" id="todoDueDate">
               <button type="button" class="todo-date-shortcut" id="todoDueTodayBtn">Heute</button>
@@ -14096,6 +14096,7 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
       <div id="todoListView">
         <h2 class="sr-only" id="todoOpenLabel">Offene Aufgaben</h2>
         <div class="todo-group-stack" id="todoOpenList" aria-label="Offene Aufgaben"></div>
+        <details id="todoRecurringDrawer" class="todo-completed-drawer" open><summary>Wiederkehrende Aufgaben <span id="todoRecurringCount"></span></summary><p class="field-help">Aufgaben nach Bedarf, ohne festen Termin.</p><div id="todoRecurringList" class="entry-list todo-list"></div></details>
         <details id="todoCompletedDrawer" class="todo-completed-drawer">
           <summary>Erledigte Aufgaben <span id="todoCompletedDrawerCount"></span></summary>
           <div id="todoCompletedList" class="entry-list todo-list"></div>
@@ -16819,8 +16820,8 @@ function updateThemePresetSelection(colors) {
 }
 
 
-const STALL_APP_VERSION = '1.25.89';
-const STALL_APP_VERSION_DATE = "15.12.2026";
+const STALL_APP_VERSION = '1.25.90';
+const STALL_APP_VERSION_DATE = "19.12.2026";
 (function syncVersionLabels_() {
   const versionText = `Version ${STALL_APP_VERSION} · ${STALL_APP_VERSION_DATE}`;
   const settingsLabel = document.getElementById('appVersionLabel');
@@ -19832,12 +19833,12 @@ async function renderHome() {
     ? todos.filter(item => String(item && item.assignee || 'Alle').trim().localeCompare(todoOwner, 'de', { sensitivity:'base' }) === 0)
     : todos;
   const openTodos = todos.filter(t => {
-    if (isDailyTodo(t) || isLegacyTodoSuggestion(t)) return false;
+    if (isAsNeededTodo(t) || isDailyTodo(t) || isLegacyTodoSuggestion(t)) return false;
     if (isWeeklyTodo(t)) return !isWeeklyTodoDoneThisWeek(t);
     return !t.done;
   }).length;
   const ownOpenTodoCount = ownTodos.filter(t =>
-    !isLegacyTodoSuggestion(t) && !todoIsDone(t)
+    !isLegacyTodoSuggestion(t) && !isAsNeededTodo(t) && !todoIsDone(t)
   ).length;
 
   const leatherReminders = await getLeatherCareReminders();
@@ -23281,10 +23282,19 @@ var TodoSchedule = (function () {
     const TODO_SHORT_DAYS = ['Mo','Di','Mi','Do','Fr','Sa','So'];
     function todoActiveWeek(item) { return item.repeat==='weekly'?todoWeekKey():item.scheduledWeek; }
     function updateTodoScheduleFields() {
+      const asNeeded = document.getElementById('todoAsNeeded').checked;
+      if (asNeeded) {
+        document.getElementById('todoDueDate').value='';
+        document.getElementById('todoWeekly').checked=false;
+        document.querySelectorAll('#todoScheduleDays input').forEach(input=>{input.checked=false;});
+      }
+      ['todoDueDate','todoDueTodayBtn','todoDueTomorrowBtn','todoDueClearBtn','todoWeekly'].forEach(id=>{document.getElementById(id).disabled=asNeeded;});
+      document.querySelectorAll('#todoScheduleDays input').forEach(input=>{input.disabled=asNeeded;});
       const selected = document.querySelectorAll('#todoScheduleDays input:checked').length>0;
       document.getElementById('todoScheduleWeekWrap').hidden=!selected;
       if (selected && !document.getElementById('todoScheduledWeek').value) document.getElementById('todoScheduledWeek').value=todoDisplayWeek||todoWeekKey();
     }
+    document.getElementById('todoAsNeeded').addEventListener('change',updateTodoScheduleFields);
     function currentTodoUserName() {
       const name = normalizeTodoAssigneeName(currentUserName || getRememberedUserName() || '');
       return name === 'Alle' ? '' : name;
@@ -23818,10 +23828,11 @@ var TodoSchedule = (function () {
 
 
     function todoWeekKey() { return mondayOfWeek(todayStr()); }
+    function isAsNeededTodo(item) { return !!item && item.repeat === 'as-needed'; }
     function isWeeklyTodo(item) { return item && item.repeat === 'weekly'; }
     function isWeeklyTodoDoneThisWeek(item) { return TodoSchedule.planned(item) ? TodoSchedule.allDone(item,todoWeekKey()) : isWeeklyTodo(item) && item.weeklyDoneWeek === todoWeekKey(); }
     function isDailyTodo(item) { return item && ['daily','daily-foej'].includes(item.repeat); }
-    function todoIsDone(item) { if (TodoSchedule.planned(item)) return TodoSchedule.allDone(item,todoActiveWeek(item)); return isDailyTodo(item) ? item.dailyDoneDate === todayStr() : isWeeklyTodo(item) ? isWeeklyTodoDoneThisWeek(item) : !!item.done; }
+    function todoIsDone(item) { if (isAsNeededTodo(item)) return false; if (TodoSchedule.planned(item)) return TodoSchedule.allDone(item,todoActiveWeek(item)); return isDailyTodo(item) ? item.dailyDoneDate === todayStr() : isWeeklyTodo(item) ? isWeeklyTodoDoneThisWeek(item) : !!item.done; }
     function todoOutstandingPlanDates_(item) {
       if (!TodoSchedule.planned(item)) return [];
       const week = item.repeat === 'weekly' ? todoWeekKey() : item.scheduledWeek;
@@ -23835,7 +23846,7 @@ var TodoSchedule = (function () {
       return '';
     }
     function todoNeedsAttentionToday_(item,today=todayStr()) {
-      if (!item || todoIsDone(item)) return false;
+      if (!item || isAsNeededTodo(item) || todoIsDone(item)) return false;
       if (todoAttentionDate_(item,today)) return true;
       if (isDailyTodo(item)) return true;
       return !!(item.dueDate && item.dueDate <= today);
@@ -23872,6 +23883,7 @@ var TodoSchedule = (function () {
       document.getElementById('todoPriority').value = 'normal';
       document.getElementById('todoDueDate').value = '';
       document.getElementById('todoFormCard').dataset.dueInitialized = 'true';
+      document.getElementById('todoAsNeeded').checked = false;
       document.getElementById('todoWeekly').checked = false;
       document.querySelectorAll('#todoScheduleDays input').forEach(input=>{input.checked=false;});
       document.getElementById('todoScheduledWeek').value=todoDisplayWeek||todoWeekKey();
@@ -23891,6 +23903,7 @@ var TodoSchedule = (function () {
       document.getElementById('todoText').value = item.text || '';
       document.getElementById('todoPriority').value = item.priority || 'normal';
       document.getElementById('todoDueDate').value = item.dueDate || '';
+      document.getElementById('todoAsNeeded').checked = isAsNeededTodo(item);
       document.getElementById('todoWeekly').checked = isWeeklyTodo(item);
       document.querySelectorAll('#todoScheduleDays input').forEach(input=>{input.checked=TodoSchedule.days(item).includes(Number(input.value));});
       document.getElementById('todoScheduledWeek').value=item.scheduledWeek||todoDisplayWeek||todoWeekKey();
@@ -23960,7 +23973,8 @@ var TodoSchedule = (function () {
         if (priorityCompare) return priorityCompare;
         return (b.created||0)-(a.created||0);
       };
-      const open = items.filter(item => !todoIsDone(item)).sort(order);
+      const recurring = items.filter(isAsNeededTodo).sort((a,b)=>String(a.text||'').localeCompare(String(b.text||''),'de'));
+      const open = items.filter(item => !isAsNeededTodo(item) && !todoIsDone(item)).sort(order);
       const done = items.filter(todoIsDone).sort((a,b) => {
         const aAt = a.completedAt || a.weeklyCompletedAt || a.dailyCompletedAt || a.updated || 0;
         const bAt = b.completedAt || b.weeklyCompletedAt || b.dailyCompletedAt || b.updated || 0;
@@ -23972,7 +23986,7 @@ var TodoSchedule = (function () {
         list.forEach(item => target.appendChild(renderTodoEntry(item,scheduledDateForItem ? scheduledDateForItem(item) : '')));
       };
 
-      const allOpen = active.filter(item=>!todoIsDone(item));
+      const allOpen = active.filter(item=>!isAsNeededTodo(item)&&!todoIsDone(item));
       const currentName = currentTodoUserName();
       const mine = currentName ? allOpen.filter(item=>todoAssignee(item).toLocaleLowerCase('de')===currentName.toLocaleLowerCase('de')).length : 0;
       const attentionAll = allOpen.filter(item=>todoNeedsAttentionToday_(item,today));
@@ -24017,10 +24031,12 @@ var TodoSchedule = (function () {
       document.getElementById('todoOpenLabel').textContent = `Offene Aufgaben · ${open.length}`;
       document.getElementById('todoDoneLabel').textContent = `Erledigt · ${done.length}`;
       renderTodoGroups(open,today);
+      fill('todoRecurringList',recurring,'Noch keine wiederkehrenden Aufgaben in dieser Ansicht.');
+      document.getElementById('todoRecurringCount').textContent=`(${recurring.length})`;
       fill('todoDoneList',done,todoSearchQuery ? 'Keine passende erledigte Aufgabe gefunden.' : 'Noch keine erledigten Aufgaben.');
       fill('todoCompletedList',done,todoSearchQuery ? 'Keine passende erledigte Aufgabe gefunden.' : 'Noch keine erledigten Aufgaben.');
       document.getElementById('todoCompletedDrawerCount').textContent=`(${done.length})`;
-      if (todoView === 'week') await renderTodoWeek(items);
+      if (todoView === 'week') await renderTodoWeek(items.filter(item=>!isAsNeededTodo(item)));
       applyTodoView();
 
       const toolsState = document.getElementById('todoToolsState');
@@ -24045,12 +24061,40 @@ var TodoSchedule = (function () {
         viewStatus.textContent = viewSummary;
       }
     }
+    const todoHistoryExpandedIds = new Set();
+    function todoCompletionHistory_(item) {
+      return (Array.isArray(item.completionHistory)?item.completionHistory:[]).filter(entry=>entry&&entry.id&&entry.date).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||(Number(b.at)||0)-(Number(a.at)||0));
+    }
+    function todoHistoryDateValid_(date) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date||'') || date>todayStr()) return false;
+      const parsed=new Date(date+'T12:00:00Z');
+      return !Number.isNaN(parsed.getTime())&&parsed.toISOString().slice(0,10)===date;
+    }
+    async function saveTodoHistory_(id,date,entryId='') {
+      if (!todoHistoryDateValid_(date)) throw new Error('Bitte ein gültiges Datum bis heute auswählen.');
+      const item=(await getTodos()).find(t=>t.id===id);
+      if (!isAsNeededTodo(item)||!window.StallAccessV122?.canTasks('edit',item)) throw new Error('Diese Aufgabe kann nicht bearbeitet werden.');
+      const who=currentUserName||getRememberedUserName()||promptUserName();
+      if (!who) return false;
+      const now=Date.now(), history=todoCompletionHistory_(item);
+      if (entryId) {
+        const entry=history.find(e=>e.id===entryId);
+        if (!entry) throw new Error('Dieser Eintrag ist nicht mehr vorhanden.');
+        entry.date=date; entry.correctedAt=now; entry.correctedBy=who;
+      } else {
+        history.push({id:'c'+now+'-'+Math.random().toString(36).slice(2,9),date,at:now,by:who});
+      }
+      if (!await addTodo({...item,completionHistory:history,done:false,updated:now,updatedBy:who})) throw new Error('Die Erledigung konnte nicht gespeichert werden.');
+      todoHistoryExpandedIds.add(id);
+      await renderTodoList(); await renderHome(); return true;
+    }
     function renderTodoEntry(item,scheduledDate = '') {
       const div = document.createElement('div');
       const readOnly = window.StallAccessV122 && !window.StallAccessV122.canTasks('edit', item);
       const detailId = `todoDetails-${++todoRenderSerial}`;
       const commentPanelId = `todoComments-${todoRenderSerial}`;
-      const planned=TodoSchedule.planned(item);
+      const asNeeded=isAsNeededTodo(item), history=asNeeded?todoCompletionHistory_(item):[];
+      const planned= !asNeeded && TodoSchedule.planned(item);
       const planDates=planned?TodoSchedule.dates(item,todoActiveWeek(item)):[];
       const priority = todoPriorityMeta(item), done = planned && scheduledDate ? TodoSchedule.doneOn(item,scheduledDate) : todoIsDone(item);
       const progress=planDates.filter(date=>TodoSchedule.doneOn(item,date)).length;
@@ -24069,7 +24113,7 @@ var TodoSchedule = (function () {
       div.dataset.entryId = item.id;
       if (scheduledDate) div.dataset.taskDate=scheduledDate;
       div.innerHTML = `<div class="todo-compact-main">
-        <label class="todo-check-target" ${(planned && !scheduledDate) || legacySuggestion ? 'hidden' : ''}>
+        <label class="todo-check-target" ${(planned && !scheduledDate) || legacySuggestion || asNeeded ? 'hidden' : ''}>
           <input type="checkbox" class="shop-check todo-compact-check" ${(planned && !scheduledDate) || legacySuggestion ? 'hidden' : ''} ${done?'checked':''} aria-label="${escapeHtml(item.text)}${planned && scheduledDate?' am '+fmtDate(scheduledDate):weekly?' für diese Woche':daily?' für heute':''} abhaken">
         </label>
         <div class="todo-compact-body" role="button" tabindex="0" aria-expanded="${expanded}" aria-controls="${detailId}">
@@ -24077,7 +24121,7 @@ var TodoSchedule = (function () {
           <div class="todo-compact-meta">
             ${currentAssignee !== 'Alle' ? `<span class="todo-badge todo-assignee-badge">${escapeHtml(currentAssignee)}</span>` : ''}
             ${legacySuggestion ? '<span class="todo-badge todo-repeat-badge">Archiv</span>' : ''}
-            ${daily ? `<span class="todo-badge todo-repeat-badge">Täglich</span>` : weekly ? `<span class="todo-badge todo-repeat-badge">Wöchentlich</span>` : ''}
+            ${asNeeded ? '<span class="todo-badge todo-repeat-badge">Nach Bedarf</span>' : daily ? `<span class="todo-badge todo-repeat-badge">Täglich</span>` : weekly ? `<span class="todo-badge todo-repeat-badge">Wöchentlich</span>` : ''}
             ${priority.key !== 'normal' ? `<span class="todo-badge todo-priority-${priority.key}">${priority.label}</span>` : ''}
             ${planned && scheduledDate ? `<span class="todo-badge todo-due-badge${scheduledOverdue?' overdue':''}">${scheduledOverdue ? 'Überfällig' : scheduledDate === todayStr() ? 'Heute' : 'Geplant'} · ${escapeHtml(fmtDate(scheduledDate))}</span>` : ''}
             ${item.dueDate ? `<span class="todo-badge todo-due-badge${dueDateOverdue?' overdue':''}">${dueDateOverdue?'Überfällig':item.dueDate===todayStr()?'Heute':'Fällig'} · ${escapeHtml(fmtDate(item.dueDate))}</span>` : ''}
@@ -24090,6 +24134,12 @@ var TodoSchedule = (function () {
         <span class="todo-row-chevron" aria-hidden="true">›</span>
         <button type="button" class="todo-edit-pencil" aria-label="Aufgabe bearbeiten" title="Aufgabe bearbeiten" aria-controls="${detailId}" aria-expanded="${expanded}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z"/></svg></button>
       </div>
+      ${asNeeded ? `<div class="todo-history-area" style="padding:0 12px 12px">
+        <p class="field-help">${history.length?'Zuletzt erledigt: '+escapeHtml(fmtDate(history[0].date))+(history[0].by?' · '+escapeHtml(history[0].by):''):'Noch nicht erledigt'}</p>
+        ${readOnly?'':`<label class="field-help">Erledigt am <input type="date" class="todo-history-date" value="${todayStr()}" max="${todayStr()}"></label><button type="button" class="submit-btn todo-history-add">Als erledigt eintragen</button>`}
+        <details class="todo-history-details" ${todoHistoryExpandedIds.has(item.id)?'open':''}><summary>Verlauf · ${history.length} ${history.length===1?'Erledigung':'Erledigungen'}</summary>
+        ${history.length?history.map(entry=>`<div class="todo-history-row" style="padding:8px 0;border-bottom:1px solid var(--border)"><span>${escapeHtml(fmtDate(entry.date))} · ${escapeHtml(entry.by||'Unbekannt')}</span>${readOnly?'':` <button type="button" class="edit-btn todo-history-edit" data-history-id="${escapeHtml(entry.id)}">Datum ändern</button><div class="todo-history-edit-form" hidden><label>Erledigt am <input type="date" value="${escapeHtml(entry.date)}" max="${todayStr()}"></label><button type="button" class="edit-btn todo-history-save" data-history-id="${escapeHtml(entry.id)}">Speichern</button></div>`}</div>`).join(''):'<p class="field-help">Noch keine Einträge.</p>'}
+        </details></div>` : ''}
       <div class="todo-comments-panel" id="${commentPanelId}" ${commentsOpen?'':'hidden'}>
         ${commentsHtml(item)}
       </div>
@@ -24101,8 +24151,8 @@ var TodoSchedule = (function () {
               ${assigneeOptions.map(name=>`<option value="${escapeHtml(name)}" ${name===currentAssignee?'selected':''}>${escapeHtml(name)}</option>`).join('')}
             </select>
           </label>
-          <label>Fällig
-            <input type="date" class="todo-inline-due-date" value="${escapeHtml(item.dueDate || '')}" aria-label="Fälligkeit für ${escapeHtml(item.text)}">
+          <label ${asNeeded?'hidden':''}>Fällig
+            <input type="date" ${asNeeded?'disabled':''} class="todo-inline-due-date" value="${escapeHtml(item.dueDate || '')}" aria-label="Fälligkeit für ${escapeHtml(item.text)}">
           </label>
           <label>Priorität
             <select class="todo-inline-priority" aria-label="Priorität für ${escapeHtml(item.text)}">
@@ -24116,6 +24166,21 @@ var TodoSchedule = (function () {
         <div class="todo-detail-actions"><button type="button" class="todo-edit-btn">${legacySuggestion ? 'Als Aufgabe übernehmen' : 'Mehr Optionen'}</button><button type="button" class="delete-btn">Löschen</button></div>
       </div>`;
       wireMediaOpeners_(div);
+      if (asNeeded) {
+        const historyDetails=div.querySelector('.todo-history-details');
+        historyDetails.ontoggle=()=>{if(historyDetails.open)todoHistoryExpandedIds.add(item.id);else todoHistoryExpandedIds.delete(item.id);};
+        const handleSave=async(button,date,entryId='')=>{
+          if(button.disabled)return;
+          button.disabled=true;
+          try { await saveTodoHistory_(item.id,date,entryId); }
+          catch(e) { appAlert(e.message); }
+          finally { button.disabled=false; }
+        };
+        const add=div.querySelector('.todo-history-add');
+        if(add)add.onclick=()=>handleSave(add,div.querySelector('.todo-history-date').value);
+        div.querySelectorAll('.todo-history-edit').forEach(button=>{button.onclick=()=>{const form=button.nextElementSibling;form.hidden=!form.hidden;};});
+        div.querySelectorAll('.todo-history-save').forEach(button=>{button.onclick=()=>handleSave(button,button.parentElement.querySelector('input').value,button.dataset.historyId);});
+      }
       div.querySelectorAll('.todo-day-completions input').forEach(input=>{
         input.onchange=async()=>{
           input.disabled=true;
@@ -24174,7 +24239,7 @@ var TodoSchedule = (function () {
         const checkbox = ev.target; checkbox.disabled = true;
         try {
           const latest = (await getTodos()).find(t => t.id === item.id);
-          if (!latest) { await renderTodoList(); return; }
+          if (!latest || isAsNeededTodo(latest)) { await renderTodoList(); return; }
           if (TodoSchedule.planned(latest)) { await toggleScheduledTodo(item.id,scheduledDate,checkbox.checked); return; }
           const who = currentUserName || getRememberedUserName() || promptUserName();
           if (!who) { checkbox.checked = done; return; }
@@ -24248,20 +24313,22 @@ var TodoSchedule = (function () {
         todoMediaRemovedAfterSave = [...todoRemovedMedia];
         if (todoPendingMedia.length) uploadedTodoMediaThisSave = await uploadPreparedMedia_(todoPendingMedia);
         const todoMediaForSave = [...todoExistingMedia, ...uploadedTodoMediaThisSave];
-        const selectedDays=[...document.querySelectorAll('#todoScheduleDays input:checked')].map(input=>Number(input.value));
+        const asNeeded=document.getElementById('todoAsNeeded').checked;
+        const selectedDays=asNeeded?[]:[...document.querySelectorAll('#todoScheduleDays input:checked')].map(input=>Number(input.value));
         const weekValue=document.getElementById('todoScheduledWeek').value;
         if (selectedDays.length && !TodoSchedule.date(weekValue)) throw new Error('Bitte eine gültige Planwoche auswählen.');
         const now=Date.now();
         const options = {priority:document.getElementById('todoPriority').value,
-          dueDate:document.getElementById('todoDueDate').value,
-          repeat:document.getElementById('todoWeekly').checked?'weekly':!selectedDays.length && existing && isDailyTodo(existing)?'daily':'once',
+          dueDate:asNeeded?'':document.getElementById('todoDueDate').value,
+          repeat:asNeeded?'as-needed':document.getElementById('todoWeekly').checked?'weekly':!selectedDays.length && existing && isDailyTodo(existing)?'daily':'once',
           scheduleDays:selectedDays,scheduledWeek:selectedDays.length?TodoSchedule.monday(weekValue):''};
         const items = recipients.map((assignee,i) => {
           const item={...(existing || {id:'t'+now+'-'+i+'-'+Math.random().toString(36).slice(2,9),date:todayStr(),author:who,created:now+i,done:false,comments:[]}),...options,assignee,text:taskText};
           if (!existing || todoAssignmentChanged_(existing.assignee,item.assignee)) item.assignedAt=now+i;
           item.media = todoMediaForSave;
           if (existing) { item.updated=now; item.updatedBy=who; if (isLegacyTodoSuggestion(item)) item.foejSource='manual'; }
-          if (TodoSchedule.planned(item) && item.repeat!=='weekly') item.done=TodoSchedule.allDone(item,item.scheduledWeek);
+          if (asNeeded) item.done=false;
+          if (TodoSchedule.planned(item) && item.repeat!=='weekly' && !asNeeded) item.done=TodoSchedule.allDone(item,item.scheduledWeek);
           return item;
         });
         if (items.some(item => !window.StallAccessV122?.canTasks('edit', item))) {
