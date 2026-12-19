@@ -16820,7 +16820,7 @@ function updateThemePresetSelection(colors) {
 }
 
 
-const STALL_APP_VERSION = '1.25.90';
+const STALL_APP_VERSION = '1.25.91';
 const STALL_APP_VERSION_DATE = "19.12.2026";
 (function syncVersionLabels_() {
   const versionText = `Version ${STALL_APP_VERSION} · ${STALL_APP_VERSION_DATE}`;
@@ -23856,7 +23856,7 @@ var TodoSchedule = (function () {
       if (todoTaskScope === 'mine') {
         const me = currentTodoUserName();
         // Nie versehentlich alle Team-Aufgaben als „meine“ ausgeben.
-        return !!me && assigned.localeCompare(me,'de',{sensitivity:'base'})===0;
+        return !!me && (assigned.localeCompare(me,'de',{sensitivity:'base'})===0 || (isAsNeededTodo(item) && assigned==='Alle'));
       }
       return todoPersonFilter === 'Alle' || assigned.localeCompare(todoPersonFilter,'de',{sensitivity:'base'})===0;
     }
@@ -24070,8 +24070,8 @@ var TodoSchedule = (function () {
       const parsed=new Date(date+'T12:00:00Z');
       return !Number.isNaN(parsed.getTime())&&parsed.toISOString().slice(0,10)===date;
     }
-    async function saveTodoHistory_(id,date,entryId='') {
-      if (!todoHistoryDateValid_(date)) throw new Error('Bitte ein gültiges Datum bis heute auswählen.');
+    async function saveTodoHistory_(id,date,entryId='',remove=false) {
+      if (!remove && !todoHistoryDateValid_(date)) throw new Error('Bitte ein gültiges Datum bis heute auswählen.');
       const item=(await getTodos()).find(t=>t.id===id);
       if (!isAsNeededTodo(item)||!window.StallAccessV122?.canTasks('edit',item)) throw new Error('Diese Aufgabe kann nicht bearbeitet werden.');
       const who=currentUserName||getRememberedUserName()||promptUserName();
@@ -24080,12 +24080,13 @@ var TodoSchedule = (function () {
       if (entryId) {
         const entry=history.find(e=>e.id===entryId);
         if (!entry) throw new Error('Dieser Eintrag ist nicht mehr vorhanden.');
-        entry.date=date; entry.correctedAt=now; entry.correctedBy=who;
+        if (remove) history.splice(history.indexOf(entry),1);
+        else { entry.date=date; entry.correctedAt=now; entry.correctedBy=who; }
       } else {
         history.push({id:'c'+now+'-'+Math.random().toString(36).slice(2,9),date,at:now,by:who});
       }
       if (!await addTodo({...item,completionHistory:history,done:false,updated:now,updatedBy:who})) throw new Error('Die Erledigung konnte nicht gespeichert werden.');
-      todoHistoryExpandedIds.add(id);
+      if (entryId) todoHistoryExpandedIds.add(id);
       await renderTodoList(); await renderHome(); return true;
     }
     function renderTodoEntry(item,scheduledDate = '') {
@@ -24136,9 +24137,9 @@ var TodoSchedule = (function () {
       </div>
       ${asNeeded ? `<div class="todo-history-area" style="padding:0 12px 12px">
         <p class="field-help">${history.length?'Zuletzt erledigt: '+escapeHtml(fmtDate(history[0].date))+(history[0].by?' · '+escapeHtml(history[0].by):''):'Noch nicht erledigt'}</p>
-        ${readOnly?'':`<label class="field-help">Erledigt am <input type="date" class="todo-history-date" value="${todayStr()}" max="${todayStr()}"></label><button type="button" class="submit-btn todo-history-add">Als erledigt eintragen</button>`}
+        ${readOnly?'':`<button type="button" class="submit-btn todo-history-today">Heute erledigt</button><button type="button" class="toggle-details todo-history-other" aria-expanded="false">Anderes Datum eintragen</button><div class="todo-history-backdate" hidden><label class="field-help">Erledigt am <input type="date" class="todo-history-date" value="${todayStr()}" max="${todayStr()}"></label><button type="button" class="submit-btn todo-history-add">Eintrag speichern</button></div>`}
         <details class="todo-history-details" ${todoHistoryExpandedIds.has(item.id)?'open':''}><summary>Verlauf · ${history.length} ${history.length===1?'Erledigung':'Erledigungen'}</summary>
-        ${history.length?history.map(entry=>`<div class="todo-history-row" style="padding:8px 0;border-bottom:1px solid var(--border)"><span>${escapeHtml(fmtDate(entry.date))} · ${escapeHtml(entry.by||'Unbekannt')}</span>${readOnly?'':` <button type="button" class="edit-btn todo-history-edit" data-history-id="${escapeHtml(entry.id)}">Datum ändern</button><div class="todo-history-edit-form" hidden><label>Erledigt am <input type="date" value="${escapeHtml(entry.date)}" max="${todayStr()}"></label><button type="button" class="edit-btn todo-history-save" data-history-id="${escapeHtml(entry.id)}">Speichern</button></div>`}</div>`).join(''):'<p class="field-help">Noch keine Einträge.</p>'}
+        ${history.length?history.map(entry=>`<div class="todo-history-row" style="padding:8px 0;border-bottom:1px solid var(--border)"><span>${escapeHtml(fmtDate(entry.date))} · ${escapeHtml(entry.by||'Unbekannt')}</span>${readOnly?'':` <button type="button" class="edit-btn todo-history-edit" data-history-id="${escapeHtml(entry.id)}">Datum ändern</button><div class="todo-history-edit-form" hidden><label>Erledigt am <input type="date" value="${escapeHtml(entry.date)}" max="${todayStr()}"></label><button type="button" class="edit-btn todo-history-save" data-history-id="${escapeHtml(entry.id)}">Speichern</button></div><button type="button" class="delete-btn todo-history-remove" data-history-id="${escapeHtml(entry.id)}">Eintrag löschen</button>`}</div>`).join(''):'<p class="field-help">Noch keine Einträge.</p>'}
         </details></div>` : ''}
       <div class="todo-comments-panel" id="${commentPanelId}" ${commentsOpen?'':'hidden'}>
         ${commentsHtml(item)}
@@ -24169,13 +24170,19 @@ var TodoSchedule = (function () {
       if (asNeeded) {
         const historyDetails=div.querySelector('.todo-history-details');
         historyDetails.ontoggle=()=>{if(historyDetails.open)todoHistoryExpandedIds.add(item.id);else todoHistoryExpandedIds.delete(item.id);};
-        const handleSave=async(button,date,entryId='')=>{
-          if(button.disabled)return;
-          button.disabled=true;
-          try { await saveTodoHistory_(item.id,date,entryId); }
+        let historySaving=false;
+        const handleSave=async(button,date,entryId='',remove=false)=>{
+          if(button.disabled||historySaving)return;
+          historySaving=true;button.disabled=true;
+          try { await saveTodoHistory_(item.id,date,entryId,remove); }
           catch(e) { appAlert(e.message); }
-          finally { button.disabled=false; }
+          finally { historySaving=false;button.disabled=false; }
         };
+        const todayButton=div.querySelector('.todo-history-today');
+        if(todayButton)todayButton.onclick=()=>handleSave(todayButton,todayStr());
+        const other=div.querySelector('.todo-history-other');
+        if(other)other.onclick=()=>{const panel=div.querySelector('.todo-history-backdate');panel.hidden=!panel.hidden;other.setAttribute('aria-expanded',String(!panel.hidden));};
+        div.querySelectorAll('.todo-history-remove').forEach(button=>{button.onclick=async()=>{if(await appConfirm('Diesen Verlaufseintrag wirklich löschen?'))await handleSave(button,'',button.dataset.historyId,true);};});
         const add=div.querySelector('.todo-history-add');
         if(add)add.onclick=()=>handleSave(add,div.querySelector('.todo-history-date').value);
         div.querySelectorAll('.todo-history-edit').forEach(button=>{button.onclick=()=>{const form=button.nextElementSibling;form.hidden=!form.hidden;};});
