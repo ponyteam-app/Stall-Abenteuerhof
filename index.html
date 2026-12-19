@@ -12954,6 +12954,8 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
   <div class="detail-sub" id="changelogVersionLabel">Stall Abenteuerhof · Version 1.25.11 · 24.10.2026</div>
 
   <div class="card changelog-card">
+    <div class="changelog-version">Version 1.25.92</div>
+    <p>Einzelaufgaben lassen sich direkt auf morgen verschieben oder übernehmen. Nach dem Abhaken steht „Rückgängig“ bereit.</p>
     <div class="changelog-version">Version 1.25.89</div>
     <p>Unter Ausrüstung kann das berechtigte Pferdeteam weitere Gegenstände hinzufügen und ihre Hinweise bearbeiten.</p>
     <div class="changelog-version">Version 1.25.88</div>
@@ -16820,7 +16822,7 @@ function updateThemePresetSelection(colors) {
 }
 
 
-const STALL_APP_VERSION = '1.25.91';
+const STALL_APP_VERSION = '1.25.92';
 const STALL_APP_VERSION_DATE = "19.12.2026";
 (function syncVersionLabels_() {
   const versionText = `Version ${STALL_APP_VERSION} · ${STALL_APP_VERSION_DATE}`;
@@ -23454,13 +23456,40 @@ var TodoSchedule = (function () {
       document.getElementById('todoWeekOtherWrap').hidden=!remaining.length;
       remaining.forEach(item=>more.appendChild(renderTodoEntry(item)));
     }
-    async function toggleScheduledTodo(id,date,done) {
+    async function saveTodoCompletion_(id, date, done) {
       const item=(await getTodos()).find(todo=>todo.id===id);
-      if (!item) { await renderTodoList();return; }
+      if (!item || isAsNeededTodo(item)) { await renderTodoList();return; }
       const who=currentUserName||getRememberedUserName()||promptUserName();
       if (!who) { await renderTodoList();return; }
-      if (!await addTodo(TodoSchedule.setDone(item,date,done,who,Date.now()))) throw new Error('Die Änderung konnte nicht gespeichert werden.');
+      const now = Date.now();
+      const planned = TodoSchedule.planned(item);
+      if (planned && !TodoSchedule.date(date)) { await renderTodoList();return; }
+      const daily = isDailyTodo(item), weekly = isWeeklyTodo(item);
+      const fields = daily ? ['dailyDoneDate','dailyCompletedAt','dailyCompletedBy'] :
+        weekly ? ['weeklyDoneWeek','weeklyCompletedAt','weeklyCompletedBy'] : ['done','completedAt','completedBy'];
+      const marker = daily ? todayStr() : weekly ? todoWeekKey() : true;
+      const updated = planned ? TodoSchedule.setDone(item,date,done,who,now) : {
+        ...item, [fields[0]]:done ? marker : (daily || weekly ? '' : false),
+        [fields[1]]:done ? now : null, [fields[2]]:done ? who : '', updated:now, updatedBy:who
+      };
+      if (updated === item) { await renderTodoList();return; }
+      if (!await addTodo(updated)) throw new Error('Die Änderung konnte nicht gespeichert werden.');
       await renderTodoList();await renderHome();
+      if (done) showActionToast('Aufgabe abgehakt', async () => {
+        const latest = (await getTodos()).find(todo => todo.id === id);
+        if (!latest || latest.repeat !== item.repeat || TodoSchedule.planned(latest) !== planned) throw new Error('Aufgabe wurde geändert.');
+        let reopened;
+        if (planned) {
+          const completion = latest.scheduleDone?.[date];
+          if (completion?.at !== now || completion.by !== who) throw new Error('Aufgabe wurde geändert.');
+          reopened = TodoSchedule.setDone(latest, date, false, who, Date.now());
+        } else {
+          if (fields.some(field => latest[field] !== updated[field])) throw new Error('Aufgabe wurde geändert.');
+          reopened = {...latest, ...Object.fromEntries(fields.map(field => [field,item[field]])), updated:Date.now(), updatedBy:who};
+        }
+        if (reopened === latest || !await addTodo(reopened)) throw new Error('Aufgabe konnte nicht wieder geöffnet werden.');
+        await renderTodoList(); await renderHome();
+      });
     }
     document.getElementById('todoScheduleDays').innerHTML=TODO_DAYS.map((day,index)=>`<label><input type="checkbox" value="${index+1}" aria-label="${day}"><span>${TODO_SHORT_DAYS[index]}</span></label>`).join('');
     document.querySelectorAll('#todoScheduleDays input').forEach(input=>{input.onchange=updateTodoScheduleFields;});
@@ -23471,10 +23500,7 @@ var TodoSchedule = (function () {
       document.getElementById('todoDueDate').value=todayStr();
     };
     document.getElementById('todoDueTomorrowBtn').onclick=()=>{
-      const tomorrow = new Date(todayStr()+'T12:00:00');
-      tomorrow.setDate(tomorrow.getDate()+1);
-      const year=tomorrow.getFullYear(),month=String(tomorrow.getMonth()+1).padStart(2,'0'),day=String(tomorrow.getDate()).padStart(2,'0');
-      document.getElementById('todoDueDate').value=`${year}-${month}-${day}`;
+      document.getElementById('todoDueDate').value=TodoSchedule.add(todayStr(),1);
     };
     document.getElementById('todoDueClearBtn').onclick=()=>{
       document.getElementById('todoDueDate').value='';
@@ -23932,9 +23958,14 @@ var TodoSchedule = (function () {
         wrap.appendChild(button);
       });
     }
-    async function updateTodoInline(id, changes, stateEl = null) {
+    async function updateTodoInline(id, changes, stateEl = null, expected = {}) {
       const item = (await getTodos()).find(todo => todo.id === id);
       if (!item) { await renderTodoList(); return; }
+      if (Object.entries(expected).some(([field, value]) => item[field] !== value)) {
+        showActionToast('Die Aufgabe wurde inzwischen geändert.');
+        await renderTodoList();
+        return false;
+      }
       const who = currentUserName || getRememberedUserName() || promptUserName();
       if (!who) return;
       if (stateEl) stateEl.textContent = 'Speichert …';
@@ -23950,6 +23981,7 @@ var TodoSchedule = (function () {
       if (stateEl) stateEl.textContent = 'Gespeichert';
       await renderTodoList();
       await renderHome();
+      return true;
     }
 
     async function renderTodoList() {
@@ -24077,17 +24109,22 @@ var TodoSchedule = (function () {
       const who=currentUserName||getRememberedUserName()||promptUserName();
       if (!who) return false;
       const now=Date.now(), history=todoCompletionHistory_(item);
+      let addedId = '';
       if (entryId) {
         const entry=history.find(e=>e.id===entryId);
         if (!entry) throw new Error('Dieser Eintrag ist nicht mehr vorhanden.');
+        if (remove && date && (entry.date !== date || entry.correctedAt)) throw new Error('Der Verlaufseintrag wurde geändert.');
         if (remove) history.splice(history.indexOf(entry),1);
         else { entry.date=date; entry.correctedAt=now; entry.correctedBy=who; }
       } else {
-        history.push({id:'c'+now+'-'+Math.random().toString(36).slice(2,9),date,at:now,by:who});
+        addedId = 'c'+now+'-'+Math.random().toString(36).slice(2,9);
+        history.push({id:addedId,date,at:now,by:who});
       }
       if (!await addTodo({...item,completionHistory:history,done:false,updated:now,updatedBy:who})) throw new Error('Die Erledigung konnte nicht gespeichert werden.');
       if (entryId) todoHistoryExpandedIds.add(id);
-      await renderTodoList(); await renderHome(); return true;
+      await renderTodoList(); await renderHome();
+      if (addedId) showActionToast('Erledigung eingetragen', () => saveTodoHistory_(id,date,addedId,true));
+      return true;
     }
     function renderTodoEntry(item,scheduledDate = '') {
       const div = document.createElement('div');
@@ -24110,6 +24147,10 @@ var TodoSchedule = (function () {
       const comments = (item.comments || []).length;
       const currentAssignee = todoAssignee(item);
       const assigneeOptions = [...new Set(['Alle', ...todoAssigneeOptionsCache, currentAssignee])];
+      const quickActions = !readOnly && !done && !legacySuggestion && !asNeeded && !planned && !daily && !weekly;
+      const tomorrow = TodoSchedule.add(todayStr(),1);
+      const canMoveTomorrow = quickActions && (!item.dueDate || item.dueDate < tomorrow);
+      const canClaim = quickActions && currentAssignee === 'Alle' && !!currentTodoUserName();
       div.className = `todo-compact-card todo-${priority.key}${done ? ' todo-compact-done' : ''}${overdue ? ' todo-overdue' : ''}${expanded ? ' todo-details-open' : ''}${legacySuggestion ? ' todo-legacy-suggestion' : ''}`;
       div.dataset.entryId = item.id;
       if (scheduledDate) div.dataset.taskDate=scheduledDate;
@@ -24141,6 +24182,10 @@ var TodoSchedule = (function () {
         <details class="todo-history-details" ${todoHistoryExpandedIds.has(item.id)?'open':''}><summary>Verlauf · ${history.length} ${history.length===1?'Erledigung':'Erledigungen'}</summary>
         ${history.length?history.map(entry=>`<div class="todo-history-row" style="padding:8px 0;border-bottom:1px solid var(--border)"><span>${escapeHtml(fmtDate(entry.date))} · ${escapeHtml(entry.by||'Unbekannt')}</span>${readOnly?'':` <button type="button" class="edit-btn todo-history-edit" data-history-id="${escapeHtml(entry.id)}">Datum ändern</button><div class="todo-history-edit-form" hidden><label>Erledigt am <input type="date" value="${escapeHtml(entry.date)}" max="${todayStr()}"></label><button type="button" class="edit-btn todo-history-save" data-history-id="${escapeHtml(entry.id)}">Speichern</button></div><button type="button" class="delete-btn todo-history-remove" data-history-id="${escapeHtml(entry.id)}">Eintrag löschen</button>`}</div>`).join(''):'<p class="field-help">Noch keine Einträge.</p>'}
         </details></div>` : ''}
+      ${canMoveTomorrow || canClaim ? `<div class="todo-quick-actions">
+        ${canMoveTomorrow ? '<button type="button" class="todo-date-shortcut todo-move-tomorrow">Auf morgen verschieben</button>' : ''}
+        ${canClaim ? '<button type="button" class="todo-date-shortcut todo-claim">Ich übernehme</button>' : ''}
+      </div>` : ''}
       <div class="todo-comments-panel" id="${commentPanelId}" ${commentsOpen?'':'hidden'}>
         ${commentsHtml(item)}
       </div>
@@ -24191,7 +24236,7 @@ var TodoSchedule = (function () {
       div.querySelectorAll('.todo-day-completions input').forEach(input=>{
         input.onchange=async()=>{
           input.disabled=true;
-          try { await toggleScheduledTodo(item.id,input.dataset.taskDate,input.checked); }
+          try { await saveTodoCompletion_(item.id,input.dataset.taskDate,input.checked); }
           catch(e) { input.checked=!input.checked;appAlert(e.message); }
           finally { input.disabled=false; }
         };
@@ -24244,23 +24289,30 @@ var TodoSchedule = (function () {
       };
       div.querySelector('.todo-compact-check').onchange = async ev => {
         const checkbox = ev.target; checkbox.disabled = true;
-        try {
-          const latest = (await getTodos()).find(t => t.id === item.id);
-          if (!latest || isAsNeededTodo(latest)) { await renderTodoList(); return; }
-          if (TodoSchedule.planned(latest)) { await toggleScheduledTodo(item.id,scheduledDate,checkbox.checked); return; }
-          const who = currentUserName || getRememberedUserName() || promptUserName();
-          if (!who) { checkbox.checked = done; return; }
-          const now = Date.now(), updated = {...latest,updated:now,updatedBy:who};
-          if (daily) { updated.dailyDoneDate = checkbox.checked ? todayStr() : ''; updated.dailyCompletedAt = checkbox.checked ? now : null; updated.dailyCompletedBy = checkbox.checked ? who : ''; }
-          else if (weekly) { updated.weeklyDoneWeek = checkbox.checked ? todoWeekKey() : ''; updated.weeklyCompletedAt = checkbox.checked ? now : null; updated.weeklyCompletedBy = checkbox.checked ? who : ''; }
-          else { updated.done = checkbox.checked; updated.completedAt = checkbox.checked ? now : null; updated.completedBy = checkbox.checked ? who : ''; }
-          if (!await addTodo(updated)) throw new Error('Die Änderung konnte nicht gespeichert werden.');
-          await renderTodoList(); await renderHome();
-        } catch(e) { checkbox.checked = done; appAlert(e.message); }
+        try { await saveTodoCompletion_(item.id, scheduledDate, checkbox.checked); }
+        catch(e) { checkbox.checked = done; appAlert(e.message); }
         finally { checkbox.disabled = false; }
       };
       wireComments(div,item,addTodo,renderTodoList,`todo:${item.id}`);
       const inlineState=div.querySelector('.todo-inline-save-state');
+      const moveButton = div.querySelector('.todo-move-tomorrow');
+      const claimButton = div.querySelector('.todo-claim');
+      const expected = {done:item.done, repeat:item.repeat, scheduledWeek:item.scheduledWeek};
+      const runQuickAction = async (button, changes, guard, message) => {
+        button.disabled = true;
+        try {
+          if (await updateTodoInline(item.id, changes, null, {...expected,...guard})) {
+            showActionToast(recordsAwaitingSync_(`todo:${item.id}`) ? 'Auf diesem Gerät gespeichert · Synchronisierung ausstehend' : message);
+          }
+        } catch (error) {
+          showActionToast('Die Änderung konnte nicht gespeichert werden.');
+        } finally { button.disabled = false; }
+      };
+      if (moveButton) moveButton.onclick = () => runQuickAction(moveButton, {dueDate:TodoSchedule.add(todayStr(),1)}, {dueDate:item.dueDate}, 'Auf morgen verschoben');
+      if (claimButton) claimButton.onclick = () => {
+        const name = currentTodoUserName();
+        if (name) return runQuickAction(claimButton, {assignee:name}, {assignee:item.assignee}, 'Aufgabe übernommen');
+      };
       div.querySelector('.todo-inline-assignee-select').onchange = ev => updateTodoInline(item.id,{assignee:ev.target.value},inlineState);
       div.querySelector('.todo-inline-due-date').onchange = ev => updateTodoInline(item.id,{dueDate:ev.target.value},inlineState);
       div.querySelector('.todo-inline-priority').onchange = ev => updateTodoInline(item.id,{priority:ev.target.value},inlineState);
@@ -39584,6 +39636,8 @@ body { background:var(--bg) !important; color:var(--text) !important; }
 </style>
 <style id="todo-personal-team-redesign-v1252">
 /* Klar priorisierte, barrierearme Aufgabenoberfläche: Meine Aufgaben | Team */
+#todoScreen .todo-quick-actions { display:flex; flex-wrap:wrap; gap:4px 8px; padding:0 12px 8px; }
+#todoScreen .todo-quick-actions button { min-height:40px; }
 #todoScreen .todo-primary-navigation {margin:0 0 10px;}
 #todoScreen .todo-scope-switch {display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#E8EEE9;border:1px solid #E1E6DE;border-radius:13px;margin-bottom:13px;}
 #todoScreen .todo-scope-btn {border:0;background:transparent;border-radius:10px;min-height:45px;color:#59695E;font:700 13.5px var(--font-display);cursor:pointer;transition:background .13s,box-shadow .13s;}
