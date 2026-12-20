@@ -12954,8 +12954,8 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
   <div class="detail-sub" id="changelogVersionLabel">Stall Abenteuerhof · Version 1.25.11 · 24.10.2026</div>
 
   <div class="card changelog-card">
-    <div class="changelog-version">Version 1.26.00</div>
-    <p>Der Abschnitt „Wiederkehrende Aufgaben“ steht oben in der Aufgabenliste. Dort findest du offene und abgehakte Wiederholungen mit ihrem Verlauf.</p>
+    <div class="changelog-version">Version 1.26.01</div>
+    <p>Über „Wiederkehrende Aufgaben“ filterst du nach Aufgaben, die regelmäßig oder nach Bedarf anfallen. Die Einträge siehst du, sobald du an der Aufgabe „Verlauf“ öffnest.</p>
     <div class="changelog-version">Version 1.25.99</div>
     <p>Alle wiederkehrenden Aufgaben zeigen, wann und von wem sie erledigt wurden. Wöchentliche und tägliche Aufgaben behalten ihre bisherigen Einträge beim nächsten Abhaken.</p>
     <div class="changelog-version">Version 1.25.98</div>
@@ -14042,7 +14042,7 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
             <label class="sr-only" for="todoPersonSelect">Personenfilter</label>
             <select id="todoPersonSelect" aria-label="Aufgaben nach Person filtern"><option value="Alle">Alle Personen</option></select>
           </div>
-          <span id="todoScopeHint" class="todo-scope-hint">Deine offenen Aufgaben</span>
+          <button type="button" class="todo-week-toggle" id="todoRecurringToggle" aria-controls="todoRecurringView" aria-pressed="false">Wiederkehrende Aufgaben</button>
           <button type="button" class="todo-week-toggle" id="todoWeekToggle" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg>
             <span id="todoWeekToggleLabel">Wochenplan</span>
@@ -14119,16 +14119,16 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
 
       <div id="todoListView">
         <h2 class="sr-only" id="todoOpenLabel">Offene Aufgaben</h2>
-        <details id="todoRecurringDrawer" class="todo-completed-drawer" open>
-          <summary>Wiederkehrende Aufgaben <span id="todoRecurringCount"></span></summary>
-          <div id="todoRecurringList" class="entry-list todo-list"></div>
-        </details>
-        <div class="todo-group-stack" id="todoOpenList" aria-label="Offene Einzelaufgaben"></div>
+        <div class="todo-group-stack" id="todoOpenList" aria-label="Offene Aufgaben"></div>
         <details id="todoCompletedDrawer" class="todo-completed-drawer">
           <summary>Erledigte Aufgaben <span id="todoCompletedDrawerCount"></span></summary>
           <div id="todoCompletedList" class="entry-list todo-list"></div>
         </details>
       </div>
+
+      <section id="todoRecurringView" aria-label="Wiederkehrende Aufgaben" hidden>
+        <div id="todoRecurringList" class="entry-list todo-list"></div>
+      </section>
 
       <div id="todoWeekView" hidden>
         <div class="todo-week-heading"><div><h2>Wochenübersicht</h2><span id="todoWeekRange"></span></div>
@@ -16847,7 +16847,7 @@ function updateThemePresetSelection(colors) {
 }
 
 
-const STALL_APP_VERSION = '1.26.00';
+const STALL_APP_VERSION = '1.26.01';
 const STALL_APP_VERSION_DATE = "20.12.2026";
 (function syncVersionLabels_() {
   const versionText = `Version ${STALL_APP_VERSION} · ${STALL_APP_VERSION_DATE}`;
@@ -23454,9 +23454,10 @@ var TodoSchedule = (function () {
       });
       if (!names.includes(selected)) todoPersonFilter='Alle';
       select.value=todoPersonFilter;
-      const hint=document.getElementById('todoScopeHint');
-      hint.hidden=!isMine;
-      hint.textContent=hasIdentity?'Deine offenen To-dos':'Wähle im Team eine Person aus';
+      const recurringActive=todoView==='recurring';
+      const recurringButton=document.getElementById('todoRecurringToggle');
+      recurringButton.setAttribute('aria-pressed',String(recurringActive));
+      recurringButton.classList.toggle('active',recurringActive);
       const week=todoView==='week';
       const weekButton=document.getElementById('todoWeekToggle');
       weekButton.setAttribute('aria-pressed',String(week));
@@ -23469,15 +23470,22 @@ var TodoSchedule = (function () {
         appAlert('Bitte zuerst deinen Namen im Profil festlegen, damit deine Aufgaben erkannt werden.');
         return;
       }
-      todoTaskScope='mine';todoPersonFilter='Alle';todoFilter='Alle';todoView='list';todoSmartView='mine';
+      todoTaskScope='mine';todoPersonFilter='Alle';todoFilter='Alle';todoSmartView='mine';
+      if(todoView!=='recurring') todoView='list';
       await renderTodoList();
     };
     document.getElementById('todoScopeTeam').onclick=async()=>{
-      todoTaskScope='team';todoPersonFilter='Alle';todoFilter='Alle';todoView='list';todoSmartView='all';
+      todoTaskScope='team';todoPersonFilter='Alle';todoFilter='Alle';todoSmartView='all';
+      if(todoView!=='recurring') todoView='list';
       await renderTodoList();
     };
     document.getElementById('todoPersonSelect').onchange=async event=>{
       todoTaskScope='team';todoPersonFilter=event.target.value;todoFilter=todoPersonFilter;
+      await renderTodoList();
+    };
+    document.getElementById('todoRecurringToggle').onclick=async()=>{
+      todoView=todoView==='recurring'?'list':'recurring';
+      todoSmartView=todoTaskScope==='mine'?'mine':'all';
       await renderTodoList();
     };
     document.getElementById('todoWeekToggle').onclick=async()=>{
@@ -23516,15 +23524,9 @@ var TodoSchedule = (function () {
         focus: document.getElementById('todoFocusView'),
         list: document.getElementById('todoListView'),
         week: document.getElementById('todoWeekView'),
+        recurring: document.getElementById('todoRecurringView'),
         done: document.getElementById('todoDoneView')
       };
-      const recurring = document.getElementById('todoRecurringDrawer');
-      if (todoView === 'week') {
-        if (recurring.parentElement !== views.week) views.week.appendChild(recurring);
-      } else {
-        const anchor = document.getElementById('todoOpenList');
-        if (recurring.nextElementSibling !== anchor) views.list.insertBefore(recurring, anchor);
-      }
       Object.entries(views).forEach(([name,el]) => { if (el) el.hidden = todoView !== name; });
       [['todoListTab','list'],['todoWeekTab','week'],['todoDoneTab','done']].forEach(([id,name]) => {
         const button=document.getElementById(id); if (!button) return;
@@ -23556,7 +23558,7 @@ var TodoSchedule = (function () {
       const remaining=items.filter(item=>{
         if (todoIsDone(item)) return false;
         if (TodoSchedule.planned(item)) return item.repeat!=='weekly' && item.scheduledWeek<todoDisplayWeek;
-        if (isRecurringTodo(item)) return false;
+        if (isDailyTodo(item) || isWeeklyTodo(item)) return true;
         return !item.dueDate || item.dueDate<todoDisplayWeek;
       });
       const more=document.getElementById('todoWeekOther');more.innerHTML='';
@@ -24177,14 +24179,14 @@ var TodoSchedule = (function () {
       fill('todoMineList',mineOther,todoSearchQuery ? 'Keine passende eigene Aufgabe gefunden.' : 'Keine weiteren eigenen Aufgaben.');
       fill('todoOtherList',otherOpen,todoSearchQuery ? 'Keine weitere passende Aufgabe gefunden.' : 'Keine weiteren offenen Aufgaben.');
 
-      const openOnce = open.filter(item=>!isRecurringTodo(item));
-      const doneOnce = done.filter(item=>!isRecurringTodo(item));
-      document.getElementById('todoOpenLabel').textContent = `Offene Einzelaufgaben · ${openOnce.length}`;
+      document.getElementById('todoOpenLabel').textContent = `Offene Aufgaben · ${open.length}`;
       document.getElementById('todoDoneLabel').textContent = `Erledigt · ${done.length}`;
-      renderTodoGroups(openOnce,today,recurring.length > 0);
+      renderTodoGroups(open,today);
       const recurringList = document.getElementById('todoRecurringList');
-      recurringList.replaceChildren(...recurring.map(item=>renderTodoEntry(item)));
-      if (!recurring.length) {
+      recurringList.replaceChildren();
+      if(todoView==='recurring' && recurring.length) {
+        recurring.forEach(item=>recurringList.appendChild(renderTodoEntry(item)));
+      } else if (todoView==='recurring') {
         const hint = document.createElement('p');
         hint.className = 'field-help todo-recurring-empty';
         hint.textContent = todoSearchQuery ? 'Keine passende wiederkehrende Aufgabe gefunden.' :
@@ -24193,10 +24195,9 @@ var TodoSchedule = (function () {
           'Wähle beim Anlegen „Nach Bedarf“ oder „Jede Woche“, damit die Aufgabe hier erscheint.';
         recurringList.appendChild(hint);
       }
-      document.getElementById('todoRecurringCount').textContent=`(${recurring.length})`;
       fill('todoDoneList',done,todoSearchQuery ? 'Keine passende erledigte Aufgabe gefunden.' : 'Noch keine erledigten Aufgaben.');
-      fill('todoCompletedList',doneOnce,todoSearchQuery ? 'Keine passende erledigte Einzelaufgabe gefunden.' : 'Noch keine erledigten Einzelaufgaben.');
-      document.getElementById('todoCompletedDrawerCount').textContent=`(${doneOnce.length})`;
+      fill('todoCompletedList',done,todoSearchQuery ? 'Keine passende erledigte Aufgabe gefunden.' : 'Noch keine erledigten Aufgaben.');
+      document.getElementById('todoCompletedDrawerCount').textContent=`(${done.length})`;
       if (todoView === 'week') await renderTodoWeek(items.filter(item=>!isAsNeededTodo(item)));
       applyTodoView();
 
@@ -24218,7 +24219,8 @@ var TodoSchedule = (function () {
             ? `Wochenansicht: ${countText(weekOpen)}`
             : todoView === 'done'
               ? `Erledigt: ${countText(done.length)}`
-              : `${todoSmartView === 'mine' ? 'Für mich' : 'Offen'}: ${countText(open.length)}`;
+              : todoView === 'recurring' ? `Wiederkehrende Aufgaben: ${countText(recurring.length)}`
+                : `${todoSmartView === 'mine' ? 'Für mich' : 'Offen'}: ${countText(open.length)}`;
         viewStatus.textContent = viewSummary;
       }
     }
@@ -24337,9 +24339,10 @@ var TodoSchedule = (function () {
         <button type="button" class="todo-edit-pencil" aria-label="Aufgabe bearbeiten" title="Aufgabe bearbeiten" aria-controls="${detailId}" aria-expanded="${expanded}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z"/></svg></button>
       </div>
       ${recurring ? `<div class="todo-history-area">
-        <p class="todo-last-completion">${history.length?`Zuletzt erledigt <strong>${escapeHtml(fmtDate(history[0].date))}</strong>${history[0].by?' · '+escapeHtml(history[0].by):''}`:'Noch keine Erledigung eingetragen'}</p>
-        ${readOnly||!asNeeded?'':`<div class="todo-history-actions"><button type="button" class="secondary-btn todo-history-today">Heute erledigt</button><button type="button" class="toggle-details todo-history-other" aria-expanded="false">Anderes Datum eintragen</button></div><div class="todo-history-backdate" hidden><label class="field-help">Erledigt am <input type="date" class="todo-history-date" value="${todayStr()}" max="${todayStr()}"></label><button type="button" class="submit-btn todo-history-add">Eintrag speichern</button></div>`}
-        <details class="todo-history-details" ${todoHistoryExpandedIds.has(scheduledDate?item.id+'-'+scheduledDate:item.id)?'open':''}><summary>Verlauf · ${history.length} ${history.length===1?'Erledigung':'Erledigungen'}</summary>
+        ${readOnly||!asNeeded?'':`<button type="button" class="secondary-btn todo-history-today">Heute erledigt</button>`}
+        <details class="todo-history-details" ${todoHistoryExpandedIds.has(scheduledDate?item.id+'-'+scheduledDate:item.id)?'open':''}>
+        <summary>Verlauf</summary>
+        ${readOnly||!asNeeded?'':`<button type="button" class="toggle-details todo-history-other" aria-expanded="false">Anderes Datum eintragen</button><div class="todo-history-backdate" hidden><label class="field-help">Erledigt am <input type="date" class="todo-history-date" value="${todayStr()}" max="${todayStr()}"></label><button type="button" class="submit-btn todo-history-add">Eintrag speichern</button></div>`}
         ${history.length?history.map(entry=>`<div class="todo-history-row" style="padding:8px 0;border-bottom:1px solid var(--border)"><span>${escapeHtml(fmtDate(entry.date))} · ${escapeHtml(entry.by||'Unbekannt')}</span>${readOnly||!asNeeded?'':` <button type="button" class="edit-btn todo-history-edit" data-history-id="${escapeHtml(entry.id)}">Datum ändern</button><div class="todo-history-edit-form" hidden><label>Erledigt am <input type="date" value="${escapeHtml(entry.date)}" max="${todayStr()}"></label><button type="button" class="edit-btn todo-history-save" data-history-id="${escapeHtml(entry.id)}">Speichern</button></div><button type="button" class="delete-btn todo-history-remove" data-history-id="${escapeHtml(entry.id)}">Eintrag löschen</button>`}</div>`).join(''):'<p class="field-help">Noch keine Einträge.</p>'}
         </details></div>` : ''}
       <div class="todo-comments-panel" id="${commentPanelId}" ${commentsOpen?'':'hidden'}>
@@ -39793,16 +39796,11 @@ body { background:var(--bg) !important; color:var(--text) !important; }
 </style>
 <style id="todo-personal-team-redesign-v1252">
 /* Klar priorisierte, barrierearme Aufgabenoberfläche: Meine Aufgaben | Team */
-#todoScreen #todoRecurringDrawer {border:1px solid #D7E2D9;border-radius:12px;background:#F7FAF7;margin:12px 0;padding:0 12px;}
-#todoScreen #todoRecurringDrawer > summary {color:#35584B;font-size:14px;}
-#todoScreen #todoRecurringDrawer > summary::after {content:"";width:7px;height:7px;margin-left:auto;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);}
-#todoScreen #todoRecurringDrawer[open] > summary::after {transform:rotate(45deg);}
-#todoScreen #todoRecurringDrawer > .todo-list {margin:0 0 8px;}
-#todoScreen .todo-recurring-empty {margin:0;padding:0 0 6px;}
-#todoScreen .todo-history-area {padding:0 12px 12px;}
-#todoScreen .todo-last-completion {margin:0 0 8px;color:var(--text-secondary);font-size:13px;}
-#todoScreen .todo-history-actions {display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:8px;}
-#todoScreen .todo-history-actions button {min-height:44px;}
+#todoScreen .todo-recurring-empty {margin:0;padding:12px;}
+#todoScreen .todo-history-area {display:flex;align-items:flex-start;flex-wrap:wrap;gap:4px 14px;padding:0 12px 8px;}
+#todoScreen .todo-history-area > button,#todoScreen .todo-history-details > summary {min-height:44px;}
+#todoScreen .todo-history-details[open] {flex-basis:100%;}
+#todoScreen .todo-history-details > summary {width:fit-content;padding:12px 0;cursor:pointer;color:#466458;font-weight:700;}
 #todoScreen .todo-comment-edit {min-height:36px;margin-inline-start:6px;}
 #todoScreen .todo-comment-edit-form {margin-top:8px;}
 #todoScreen .todo-comment-edit-form label {display:block;}
@@ -39812,9 +39810,8 @@ body { background:var(--bg) !important; color:var(--text) !important; }
 #todoScreen .todo-scope-btn {border:0;background:transparent;border-radius:10px;min-height:45px;color:#59695E;font:700 13.5px var(--font-display);cursor:pointer;transition:background .13s,box-shadow .13s;}
 #todoScreen .todo-scope-btn.active {color:#365B4F;background:#fff;box-shadow:0 1px 6px rgba(40,60,43,.11);}
 #todoScreen .todo-scope-btn:focus-visible,#todoScreen .todo-week-toggle:focus-visible,#todoScreen #todoPersonSelect:focus-visible {outline:3px solid #A2BDAE;outline-offset:2px;}
-#todoScreen .todo-control-row {display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:42px;margin:0 0 5px;}
-#todoScreen .todo-scope-hint {font-size:12.5px;color:#6B776D;min-width:0;line-height:1.4;}
-#todoScreen .todo-person-choose {flex:1;min-width:0;}
+#todoScreen .todo-control-row {display:flex;gap:12px;align-items:center;justify-content:flex-start;min-height:42px;margin:0 0 5px;flex-wrap:wrap;}
+#todoScreen .todo-person-choose {flex:1 1 155px;min-width:0;}
 #todoScreen .todo-person-choose select {min-height:43px;width:100%;padding:9px 30px 9px 12px;background:#fff;border:1px solid #D8E0D9;border-radius:11px;color:#36554A;font:600 13px var(--font-display);}
 #todoScreen .todo-week-toggle {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:43px;flex:0 0 auto;background:#fff;border:1px solid #D8E0D9;border-radius:11px;padding:8px 12px;color:#466458;font:700 12.5px var(--font-display);cursor:pointer;white-space:nowrap;}
 #todoScreen .todo-week-toggle.active {background:#E8F0EB;border-color:#B8CCBD;}
