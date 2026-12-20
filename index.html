@@ -12954,6 +12954,8 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
   <div class="detail-sub" id="changelogVersionLabel">Stall Abenteuerhof · Version 1.25.11 · 24.10.2026</div>
 
   <div class="card changelog-card">
+    <div class="changelog-version">Version 1.26.06</div>
+    <p>Beim Bearbeiten kannst du weitere Personen für dieselbe Aufgabe auswählen. Sie teilen sich das Häkchen, die Kommentare und bei Wiederholungen den Verlauf.</p>
     <div class="changelog-version">Version 1.26.05</div>
     <p>Im Wochenplan kannst du „Nur wiederkehrende Aufgaben“ auswählen. Einträge mit festem Wochentag bleiben bei ihrem Tag. Die anderen stehen unter „Ohne festen Wochentag“.</p>
     <div class="changelog-version">Version 1.26.01</div>
@@ -16854,7 +16856,7 @@ function updateThemePresetSelection(colors) {
 }
 
 
-const STALL_APP_VERSION = '1.26.05';
+const STALL_APP_VERSION = '1.26.06';
 const STALL_APP_VERSION_DATE = "20.12.2026";
 (function syncVersionLabels_() {
   const versionText = `Version ${STALL_APP_VERSION} · ${STALL_APP_VERSION_DATE}`;
@@ -19560,11 +19562,11 @@ function personalInboxEvents_(todos){
   const same=name=>String(name||'').trim().toLocaleLowerCase('de-DE')===me;
   for(const t of todos){
     if(!t||!t.id||isLegacyTodoSuggestion(t))continue;
-    const mine=same(t.assignee);
+    const mine=todoAssignedTo_(t,me);
     const authored=same(t.author);
     const current=!todoIsDone(t);
     // Änderungen an Kommentaren/Reaktionen dürfen keine neue Zuweisung auslösen.
-    const assignedAt=Number(t.assignedAt||t.created||0);
+    const assignedAt=Number(todoAssignedAt_(t,me));
     if(mine&&!authored&&current&&assignedAt>0&&assignedAt<=now&&now-assignedAt<30*86400000){
       events.push({kind:'assigned',id:'assigned:'+t.id+':'+assignedAt,task:t,at:assignedAt,
         title:'Neue Aufgabe',detail:t.text||'Aufgabe'});
@@ -19930,7 +19932,7 @@ async function renderHome() {
   await renderHomePersonalInbox_(todos);
   const todoOwner = String(currentUserName || getRememberedUserName() || '').trim();
   const ownTodos = todoOwner
-    ? todos.filter(item => String(item && item.assignee || 'Alle').trim().localeCompare(todoOwner, 'de', { sensitivity:'base' }) === 0)
+    ? todos.filter(item => todoAssignedTo_(item,todoOwner))
     : todos;
   const openTodos = todos.filter(t => {
     if (isAsNeededTodo(t) || isDailyTodo(t) || isLegacyTodoSuggestion(t)) return false;
@@ -23352,6 +23354,7 @@ var TodoSchedule = (function () {
     let todoFilter = 'Alle';
     let todoAssigneeSelected = currentTodoUserName() || 'Alle';
     let todoAssigneeExtras_ = [];
+    let todoEditAssigneesAtOpen_ = null;
     let todoRecipientsOpen_ = false;
     let todoAssigneeManageOpen = false;
     let todoEditingId = null;
@@ -23453,7 +23456,7 @@ var TodoSchedule = (function () {
       wrap.hidden=isMine;
       const select=document.getElementById('todoPersonSelect');
       const selected=todoPersonFilter;
-      const names=[...new Set(['Alle',...(hasIdentity?[currentTodoUserName()]:[]),...todoAssigneeOptionsCache,...allTodos.map(todoAssignee)])].filter(Boolean);
+      const names=[...new Set(['Alle',...(hasIdentity?[currentTodoUserName()]:[]),...todoAssigneeOptionsCache,...allTodos.flatMap(todoAssigneeNames_)])].filter(Boolean);
       select.innerHTML='';
       names.forEach(name=>{
         const option=document.createElement('option');option.value=name;
@@ -23687,9 +23690,35 @@ var TodoSchedule = (function () {
           if (clean.toLocaleLowerCase('de') === 'pferdeteam') return 'Alle';
           return clean;
     }
-    function todoAssignmentChanged_(before, after) {
-          return normalizeTodoAssigneeName(before).toLocaleLowerCase('de-DE') !==
-            normalizeTodoAssigneeName(after).toLocaleLowerCase('de-DE');
+    function todoAssigneeKey_(name) {
+      return normalizeTodoAssigneeName(name).toLocaleLowerCase('de-DE');
+    }
+    function todoAssigneeNames_(item) {
+      const first=normalizeTodoAssigneeName(item?.assignee);
+      if (first==='Alle') return ['Alle'];
+      const extra=Array.isArray(item?.coAssignees)?item.coAssignees:[];
+      const seen=new Set([todoAssigneeKey_(first),'alle']);
+      return [first,...extra.map(normalizeTodoAssigneeName).filter(name=>{
+        const key=todoAssigneeKey_(name);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })];
+    }
+    function todoAssignedTo_(item,name) {
+      return !!name && todoAssigneeNames_(item).some(person=>todoAssigneeKey_(person)===todoAssigneeKey_(name));
+    }
+    function todoAssignedAt_(item,name) {
+      return item.assignedAtBy?.[todoAssigneeKey_(name)] || item.assignedAt || item.created || 0;
+    }
+    function todoAssignmentFields_(previous,names,now,renameFrom='',renameTo='') {
+      const [assignee='Alle',...coAssignees]=names;
+      const assignedAtBy=Object.fromEntries(names.filter(name=>name!=='Alle').map(name=>{
+        const prior=name===renameTo?renameFrom:name;
+        const at=previous && todoAssignedTo_(previous,prior)?todoAssignedAt_(previous,prior):now;
+        return [todoAssigneeKey_(name),at];
+      }));
+      return {assignee,coAssignees,assignedAt:assignedAtBy[todoAssigneeKey_(assignee)]||previous?.assignedAt||now,assignedAtBy};
     }
 
     let todoNamesRefreshPromise = null;
@@ -23714,14 +23743,8 @@ var TodoSchedule = (function () {
         return renderTodoAssigneePicker();
       }).catch(()=>{}).finally(()=>{todoNamesRefreshPromise=null;});
     }
-    function selectTodoAssignee(name) {
-      todoAssigneeSelected=name;
-      todoAssigneeExtras_ = [];
-      const select=document.getElementById('todoAssigneeSelect');
-      if(select) select.value=name;
-    }
     function todoRecipients_() {
-      if (todoEditingId || todoAssigneeSelected === 'Alle') return [todoAssigneeSelected || 'Alle'];
+      if (todoAssigneeSelected === 'Alle') return ['Alle'];
       return [...new Set([todoAssigneeSelected, ...todoAssigneeExtras_].filter(Boolean))];
     }
 
@@ -23754,7 +23777,7 @@ var TodoSchedule = (function () {
           let saved = [];
           try { saved = raw ? JSON.parse(raw) : []; } catch(e) { saved = []; }
           const todos = knownTodos || await getTodos();
-          const fromTodos = todos.map(t => normalizeTodoAssigneeName(t.assignee)).filter(Boolean);
+          const fromTodos = todos.flatMap(todoAssigneeNames_);
           const teamNames = cachedTodoTeamNames();
           const merged = ['Alle', ...teamNames, ...saved.map(normalizeTodoAssigneeName), ...fromTodos];
           const seen = new Set();
@@ -23817,7 +23840,9 @@ var TodoSchedule = (function () {
 
           const custom = options.filter(x => x !== 'Alle').map(x => x === oldName ? newName : x);
           const todos = await getTodos();
-          const changed = todos.filter(item=>todoAssignee(item)===oldName).map(item=>({...item,assignee:newName}));
+          const changed = todos.filter(item=>todoAssignedTo_(item,oldName)).map(item=>({
+            ...item,...todoAssignmentFields_(item,todoAssigneeNames_(item).map(name=>todoAssigneeKey_(name)===todoAssigneeKey_(oldName)?newName:name),Date.now(),oldName,newName)
+          }));
           if (!await saveTodoAssigneeOptions(custom,changed)) {
             appAlert('Die Änderung konnte nicht lokal gespeichert werden. Bitte Speicherplatz prüfen.');
             return false;
@@ -23830,22 +23855,24 @@ var TodoSchedule = (function () {
     }
 
     async function deleteTodoAssignee(name) {
-          const affected = (await getTodos()).filter(item => todoAssignee(item) === name);
+          const affected = (await getTodos()).filter(item => todoAssignedTo_(item,name));
           const suffix = affected.length
-            ? `\n\n${affected.length} bestehende Aufgabe${affected.length === 1 ? '' : 'n'} werden anschließend „Alle“ zugeordnet.`
+            ? `\n\n${affected.length} bestehende Aufgabe${affected.length === 1 ? '' : 'n'} werden aktualisiert. Andere Zuständige bleiben eingetragen. Ohne weitere Person geht die Aufgabe an das gesamte Pferdeteam.`
             : '';
           if (!await appConfirm(`Zuständigkeit „${name}“ wirklich löschen?${suffix}`)) return;
 
           const options = await getTodoAssigneeOptions();
           const custom = options.filter(x => x !== 'Alle' && x !== name);
-          const changed = affected.map(item=>({...item,assignee:'Alle'}));
+          const changed = affected.map(item=>({
+            ...item,...todoAssignmentFields_(item,todoAssigneeNames_(item).filter(person=>todoAssigneeKey_(person)!==todoAssigneeKey_(name)),Date.now())
+          }));
           if (!await saveTodoAssigneeOptions(custom,changed)) {
             appAlert('Die Änderung konnte nicht lokal gespeichert werden. Bitte Speicherplatz prüfen.');
             return;
           }
           todoAssigneeEditingName=null;
-          if (todoAssigneeSelected === name) todoAssigneeSelected = 'Alle';
           todoAssigneeExtras_ = todoAssigneeExtras_.filter(value => value !== name);
+          if (todoAssigneeSelected === name) todoAssigneeSelected = todoAssigneeExtras_.shift() || 'Alle';
           if (todoFilter === name) todoFilter = 'Alle';
           await renderTodoList();
     }
@@ -23854,80 +23881,71 @@ var TodoSchedule = (function () {
       const wrap = document.getElementById('todoAssigneePicker');
       if (!wrap) return;
       const previousOpen = wrap.querySelector('.todo-assignee-tools')?.open ?? todoAssigneeManageOpen;
-      const options = [...new Set(['Alle', ...(currentTodoUserName() ? [currentTodoUserName()] : []), ...await getTodoAssigneeOptions(knownTodos)])];
-      todoAssigneeOptionsCache = [...options];
-      if (todoAssigneeSelected && !options.includes(todoAssigneeSelected)) todoAssigneeSelected = '';
-      todoAssigneeExtras_ = todoAssigneeExtras_.filter(name => options.includes(name) && name !== 'Alle');
+      const names = ['Alle', currentTodoUserName(), ...await getTodoAssigneeOptions(knownTodos), ...todoRecipients_()].filter(Boolean);
+      const optionNames = new Map();
+      names.forEach(name=>{
+        const key=todoAssigneeKey_(name);
+        if (!optionNames.has(key)) optionNames.set(key,name);
+      });
+      const options = [...optionNames.values()];
+      todoAssigneeOptionsCache = options;
+      const selectedNames = todoRecipients_().map(name=>optionNames.get(todoAssigneeKey_(name)));
+      [todoAssigneeSelected='',...todoAssigneeExtras_] = selectedNames;
       const focused = document.activeElement;
       const focusedChoice = wrap.contains(focused) && focused.matches('.todo-recipient-options input') ? focused.value : null;
       const restoreSummaryFocus = focused === wrap.querySelector('.todo-recipients > summary');
       wrap.innerHTML = '';
-      const fieldLabel = document.getElementById('todoAssigneeLabel');
-      fieldLabel.htmlFor = todoEditingId ? 'todoAssigneeSelect' : '';
-      const select = document.createElement('select');
-      select.id = 'todoAssigneeSelect';
-      options.forEach(name => {
-        const opt=document.createElement('option');
-        opt.value=name;
-        opt.textContent=name==='Alle'?'Gesamtes Pferdeteam':name;
-        opt.selected=name===todoAssigneeSelected;
-        select.appendChild(opt);
-      });
-      select.onchange = () => selectTodoAssignee(select.value);
-      if (todoEditingId) wrap.appendChild(select);
-      else {
-        const recipients = document.createElement('details');
-        recipients.className = 'todo-recipients';
-        recipients.open = todoRecipientsOpen_;
-        const summary = document.createElement('summary');
-        const summaryText = document.createElement('span');
-        summaryText.id = 'todoRecipientSummary';
-        summary.setAttribute('aria-labelledby', 'todoAssigneeLabel todoRecipientSummary');
-        summary.appendChild(summaryText);
-        recipients.appendChild(summary);
-        const choices = document.createElement('div');
-        choices.className = 'todo-recipient-options';
-        const people = document.createElement('div');
-        people.className = 'todo-recipient-people';
-        const nameList = new Intl.ListFormat('de-DE', {type:'conjunction'});
-        const sync = () => {
-          const names = todoRecipients_();
-          summaryText.textContent = names[0] === 'Alle' ? 'Gesamtes Pferdeteam'
-            : names.length ? nameList.format(names) : 'Personen auswählen';
-          choices.querySelectorAll('input').forEach(box => { box.checked = names.includes(box.value); });
+      const recipients = document.createElement('details');
+      recipients.className = 'todo-recipients';
+      recipients.open = todoRecipientsOpen_;
+      const summary = document.createElement('summary');
+      const summaryText = document.createElement('span');
+      summaryText.id = 'todoRecipientSummary';
+      summary.setAttribute('aria-labelledby', 'todoAssigneeLabel todoRecipientSummary');
+      summary.appendChild(summaryText);
+      recipients.appendChild(summary);
+      const choices = document.createElement('div');
+      choices.className = 'todo-recipient-options';
+      const people = document.createElement('div');
+      people.className = 'todo-recipient-people';
+      const nameList = new Intl.ListFormat('de-DE', {type:'conjunction'});
+      const sync = () => {
+        const names = todoRecipients_();
+        summaryText.textContent = names[0] === 'Alle' ? 'Gesamtes Pferdeteam'
+          : names.length ? nameList.format(names) : 'Personen auswählen';
+        choices.querySelectorAll('input').forEach(box => { box.checked = names.includes(box.value); });
+      };
+      let nextFocused = summary;
+      for (const name of options) {
+        const label = document.createElement('label');
+        const isTeam = name === 'Alle';
+        if (isTeam) label.className = 'todo-recipient-team';
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.value = name;
+        if (name === focusedChoice) nextFocused = box;
+        box.onchange = () => {
+          const selected = todoRecipientSelection_(todoRecipients_(), name, box.checked);
+          todoAssigneeSelected = selected[0] || '';
+          todoAssigneeExtras_ = selected.slice(1);
+          sync();
         };
-        let nextFocused = summary;
-        for (const name of options) {
-          const label = document.createElement('label');
-          const isTeam = name === 'Alle';
-          if (isTeam) label.className = 'todo-recipient-team';
-          const box = document.createElement('input');
-          box.type = 'checkbox';
-          box.value = name;
-          if (name === focusedChoice) nextFocused = box;
-          box.onchange = () => {
-            const selected = todoRecipientSelection_(todoRecipients_(), name, box.checked);
-            todoAssigneeSelected = selected[0] || '';
-            todoAssigneeExtras_ = selected.slice(1);
-            sync();
-          };
-          const title = document.createElement('span');
-          title.textContent = isTeam ? 'Gesamtes Pferdeteam' : name;
-          label.append(box, title);
-          (isTeam ? choices : people).appendChild(label);
-        }
-        if (people.childElementCount) choices.appendChild(people);
-        recipients.appendChild(choices);
-        recipients.addEventListener('toggle', () => { if (recipients.isConnected) todoRecipientsOpen_ = recipients.open; });
-        wrap.appendChild(recipients);
-        sync();
-        if (restoreSummaryFocus || focusedChoice !== null) (recipients.open ? nextFocused : summary).focus({preventScroll:true});
+        const title = document.createElement('span');
+        title.textContent = isTeam ? 'Gesamtes Pferdeteam' : name;
+        label.append(box, title);
+        (isTeam ? choices : people).appendChild(label);
       }
+      if (people.childElementCount) choices.appendChild(people);
+      recipients.appendChild(choices);
+      recipients.addEventListener('toggle', () => { if (recipients.isConnected) todoRecipientsOpen_ = recipients.open; });
+      wrap.appendChild(recipients);
+      sync();
+      if (restoreSummaryFocus || focusedChoice !== null) (recipients.open ? nextFocused : summary).focus({preventScroll:true});
 
       const details=document.createElement('details');
       details.className='todo-assignee-tools';
       details.open=previousOpen;
-      details.innerHTML='<summary>Weitere Zuständigkeit hinzufügen oder verwalten</summary>';
+      details.innerHTML='<summary>Namensliste verwalten</summary>';
       details.addEventListener('toggle',()=>{todoAssigneeManageOpen=details.open;});
       const inner=document.createElement('div');
       inner.className='todo-assignee-tools-inner';
@@ -23938,7 +23956,11 @@ var TodoSchedule = (function () {
       add.onclick=async()=>{
         const value=await appPrompt('Wie soll die neue Zuständigkeit heißen?', {title:'Zuständigkeit hinzufügen',placeholder:'Name oder Bereich'});
         if(!value || !value.trim()) return;
-        selectTodoAssignee(await saveTodoAssigneeOption(value.trim()));
+        const name = await saveTodoAssigneeOption(value.trim());
+        const selected = todoRecipientSelection_(todoRecipients_(),name,true);
+        todoAssigneeSelected = selected[0];
+        todoAssigneeExtras_ = selected.slice(1);
+        todoRecipientsOpen_ = true;
         todoAssigneeManageOpen=true;
         await renderTodoAssigneePicker();
       };
@@ -23957,7 +23979,7 @@ var TodoSchedule = (function () {
     }
 
     function todoAssignee(item) {
-          return normalizeTodoAssigneeName(item && item.assignee);
+          return todoAssigneeNames_(item).join(', ');
     }
 
     function todoPriorityMeta(item) {
@@ -24010,13 +24032,12 @@ var TodoSchedule = (function () {
       return !!(item.dueDate && item.dueDate <= today);
     }
     function todoMatchesFilter(item) {
-      const assigned = String(todoAssignee(item) || '').trim();
       if (todoTaskScope === 'mine') {
         const me = currentTodoUserName();
         // Nie versehentlich alle Team-Aufgaben als „meine“ ausgeben.
-        return !!me && (assigned.localeCompare(me,'de',{sensitivity:'base'})===0 || (isAsNeededTodo(item) && assigned==='Alle'));
+        return !!me && (todoAssignedTo_(item,me) || (isAsNeededTodo(item) && todoAssignedTo_(item,'Alle')));
       }
-      return todoPersonFilter === 'Alle' || assigned.localeCompare(todoPersonFilter,'de',{sensitivity:'base'})===0;
+      return todoPersonFilter === 'Alle' || todoAssignedTo_(item,todoPersonFilter);
     }
     function todoMatchesSearch(item) {
       const query = normalizeAppSearchText(todoSearchQuery);
@@ -24033,6 +24054,7 @@ var TodoSchedule = (function () {
     }
     function splitTodoInput(value) { return String(value || '').split(/\n+/).map(text => text.trim()).filter(Boolean); }
     function resetTodoEditForm() {
+      todoEditAssigneesAtOpen_ = null;
       todoEditingId = null; todoAssigneeSelected = currentTodoUserName() || 'Alle';
       todoAssigneeExtras_ = [];
       todoRecipientsOpen_ = false;
@@ -24056,7 +24078,8 @@ var TodoSchedule = (function () {
       resetTodoEditForm(); todoEditingId = item.id;
       todoExistingMedia = normalizeEntryMedia_(item.media, 'image');
       renderTodoMediaPicker_();
-      todoAssigneeSelected = item.assignee || 'Alle';
+      todoEditAssigneesAtOpen_ = todoAssigneeNames_(item);
+      [todoAssigneeSelected,...todoAssigneeExtras_] = todoEditAssigneesAtOpen_;
       document.getElementById('todoText').value = item.text || '';
       document.getElementById('todoPriority').value = item.priority || 'normal';
       document.getElementById('todoDueDate').value = item.dueDate || '';
@@ -24076,7 +24099,7 @@ var TodoSchedule = (function () {
     }
     function renderTodoFilters(items) {
       const me = currentTodoUserName();
-      const names = ['Alle',...new Set([...(me ? [me] : []), ...items.map(todoAssignee).filter(name => name !== 'Alle')])];
+      const names = ['Alle',...new Set([...(me ? [me] : []), ...items.flatMap(todoAssigneeNames_).filter(name => name !== 'Alle')])];
       if (!names.includes(todoFilter)) todoFilter = 'Alle';
       const wrap = document.getElementById('todoFilterChips'); wrap.innerHTML = '';
       document.getElementById('todoFilterWrap').hidden = names.length < 2;
@@ -24100,8 +24123,8 @@ var TodoSchedule = (function () {
       if (!who) return;
       if (stateEl) stateEl.textContent = 'Speichert …';
       const updated = {...item, ...changes, updated:Date.now(), updatedBy:who};
-      if (Object.prototype.hasOwnProperty.call(changes,'assignee') && todoAssignmentChanged_(item.assignee,updated.assignee)) {
-        updated.assignedAt=updated.updated;
+      if (Object.prototype.hasOwnProperty.call(changes,'assignee')) {
+        Object.assign(updated,todoAssignmentFields_(item,[changes.assignee],updated.updated));
       }
       if (!await addTodo(updated)) {
         if (stateEl) stateEl.textContent = 'Speichern fehlgeschlagen';
@@ -24150,7 +24173,7 @@ var TodoSchedule = (function () {
 
       const allOpen = active.filter(item=>!isAsNeededTodo(item)&&!todoIsDone(item));
       const currentName = currentTodoUserName();
-      const mine = currentName ? allOpen.filter(item=>todoAssignee(item).toLocaleLowerCase('de')===currentName.toLocaleLowerCase('de')).length : 0;
+      const mine = currentName ? allOpen.filter(item=>todoAssignedTo_(item,currentName)).length : 0;
       const attentionAll = allOpen.filter(item=>todoNeedsAttentionToday_(item,today));
       const overdue = allOpen.filter(item=>{
         const plannedDate = todoAttentionDate_(item,today);
@@ -24177,7 +24200,7 @@ var TodoSchedule = (function () {
       const attention = open.filter(item=>todoNeedsAttentionToday_(item,today));
       const attentionIds = new Set(attention.map(item=>item.id));
       const mineOther = currentName ? open.filter(item=>
-        !attentionIds.has(item.id) && todoAssignee(item).toLocaleLowerCase('de')===currentName.toLocaleLowerCase('de')
+        !attentionIds.has(item.id) && todoAssignedTo_(item,currentName)
       ) : [];
       const mineIds = new Set(mineOther.map(item=>item.id));
       const otherOpen = open.filter(item=>!attentionIds.has(item.id) && !mineIds.has(item.id));
@@ -24322,7 +24345,6 @@ var TodoSchedule = (function () {
       const completedBy = planned ? scheduledCompletion?.by : daily ? item.dailyCompletedBy : weekly ? item.weeklyCompletedBy : item.completedBy;
       const comments = (item.comments || []).length;
       const currentAssignee = todoAssignee(item);
-      const assigneeOptions = [...new Set(['Alle', ...todoAssigneeOptionsCache, currentAssignee])];
       const canClaim = !readOnly && !done && !legacySuggestion && !asNeeded && !planned && !daily && !weekly &&
         currentAssignee === 'Alle' && !!currentTodoUserName();
       div.className = `todo-compact-card todo-${priority.key}${done ? ' todo-compact-done' : ''}${overdue ? ' todo-overdue' : ''}${expanded ? ' todo-details-open' : ''}${legacySuggestion ? ' todo-legacy-suggestion' : ''}`;
@@ -24365,11 +24387,6 @@ var TodoSchedule = (function () {
       <div class="todo-details-panel" id="${detailId}" style="display:${expanded?'block':'none'};">
         <div class="todo-created-meta">Erstellt von ${escapeHtml(item.author || 'unbekannt')}${item.date?' · '+escapeHtml(fmtDate(item.date)):''}</div>
         <div class="todo-inline-edit-grid" ${legacySuggestion ? 'hidden' : ''}>
-          <label>Zuständig
-            <select class="todo-inline-assignee-select" aria-label="Zuständigkeit für ${escapeHtml(item.text)}">
-              ${assigneeOptions.map(name=>`<option value="${escapeHtml(name)}" ${name===currentAssignee?'selected':''}>${escapeHtml(name)}</option>`).join('')}
-            </select>
-          </label>
           <label ${asNeeded?'hidden':''}>Fällig
             <input type="date" ${asNeeded?'disabled':''} class="todo-inline-due-date" value="${escapeHtml(item.dueDate || '')}" aria-label="Fälligkeit für ${escapeHtml(item.text)}">
           </label>
@@ -24484,7 +24501,6 @@ var TodoSchedule = (function () {
           showActionToast('Die Änderung konnte nicht gespeichert werden.');
         } finally { claimButton.disabled = false; }
       };
-      div.querySelector('.todo-inline-assignee-select').onchange = ev => updateTodoInline(item.id,{assignee:ev.target.value},inlineState);
       div.querySelector('.todo-inline-due-date').onchange = ev => updateTodoInline(item.id,{dueDate:ev.target.value},inlineState);
       div.querySelector('.todo-inline-priority').onchange = ev => updateTodoInline(item.id,{priority:ev.target.value},inlineState);
       div.querySelector('.todo-edit-btn').onclick = () => startTodoEdit(item);
@@ -24527,7 +24543,7 @@ var TodoSchedule = (function () {
       if (!taskText) { showSaveStatus(status,'error','Bitte eine Aufgabe eintragen.'); input.focus(); return; }
       const recipients = todoRecipients_();
       if (!recipients.length) { showSaveStatus(status,'error','Bitte wähle mindestens eine Person aus.'); return; }
-      if (recipients.length > 1 && (todoExistingMedia.length || todoPendingMedia.length)) {
+      if (!todoEditingId && recipients.length > 1 && (todoExistingMedia.length || todoPendingMedia.length)) {
         showSaveStatus(status,'error','Fotos kannst du nach dem Zuweisen bei den einzelnen Aufgaben ergänzen.');
         return;
       }
@@ -24553,9 +24569,20 @@ var TodoSchedule = (function () {
           dueDate:asNeeded?'':document.getElementById('todoDueDate').value,
           repeat:type === 'daily' && isDailyTodo(existing) ? existing.repeat : type,
           scheduleDays:selectedDays,scheduledWeek:selectedDays.length?TodoSchedule.monday(weekValue):''};
-        const items = recipients.map((assignee,i) => {
-          const item={...(existing || {id:'t'+now+'-'+i+'-'+Math.random().toString(36).slice(2,9),date:todayStr(),author:who,created:now+i,done:false,comments:[]}),...options,assignee,text:taskText};
-          if (!existing || todoAssignmentChanged_(existing.assignee,item.assignee)) item.assignedAt=now+i;
+        if (existing && !window.StallAccessV122?.canTasks('edit',existing)) throw new Error('Diese Aufgabe kann nicht mehr bearbeitet werden.');
+        const assigneesAtOpen = existing && todoEditAssigneesAtOpen_;
+        const sameSelection=(first,second)=>first.length===second.length && first.every(name=>second.some(other=>todoAssigneeKey_(name)===todoAssigneeKey_(other)));
+        let names = recipients;
+        if (assigneesAtOpen) {
+          const latestNames=todoAssigneeNames_(existing);
+          if (sameSelection(names,assigneesAtOpen)) names=latestNames;
+          else if (!sameSelection(latestNames,assigneesAtOpen) && !sameSelection(names,latestNames)) {
+            throw new Error('Die Zuständigkeit wurde inzwischen geändert. Öffne die Aufgabe erneut, bevor du sie speicherst.');
+          }
+        }
+        const groups = existing ? [names] : names.map(name=>[name]);
+        const items = groups.map((group,i) => {
+          const item={...(existing || {id:'t'+now+'-'+i+'-'+Math.random().toString(36).slice(2,9),date:todayStr(),author:who,created:now+i,done:false,comments:[]}),...options,...todoAssignmentFields_(existing,group,now+i),text:taskText};
           item.media = todoMediaForSave;
           if (existing) { item.updated=now; item.updatedBy=who; if (isLegacyTodoSuggestion(item)) item.foejSource='manual'; }
           if (asNeeded) {
@@ -36031,7 +36058,7 @@ function getRole() { return localStorage.getItem('ponyUserRole'); }
   async function restoreTodoDraft_(d){
     document.getElementById('todoFormCard').open=true;
     if(d.editId&&d.base)await startTodoEdit(d.base);
-    todoEditingId=d.editId||null;document.getElementById('todoText').value=d.text||'';todoAssigneeSelected=d.assignee??'Alle';todoAssigneeExtras_=!todoEditingId&&Array.isArray(d.extraAssignees)?d.extraAssignees:[];document.getElementById('todoPriority').value=d.priority||'normal';document.getElementById('todoDueDate').value=d.due||'';document.getElementById('todoTaskType').value=d.taskType || (isAsNeededTodo(d.base) ? 'as-needed' : d.weekly ? 'weekly' : isDailyTodo(d.base) ? 'daily' : 'once');document.getElementById('todoScheduledWeek').value=d.week||todoWeekKey();document.querySelectorAll('#todoScheduleDays input').forEach(x=>x.checked=(d.days||[]).map(String).includes(x.value));updateTodoScheduleFields();document.getElementById('todoMoreOptions').open=true;todoExistingMedia=draftClone_(d.existingMedia||[]);todoPendingMedia=draftClone_(d.pendingMedia||[]);todoRemovedMedia=draftClone_(d.removedMedia||[]);renderTodoMediaPicker_();await renderTodoAssigneePicker();
+    todoEditingId=d.editId||null;todoEditAssigneesAtOpen_=todoEditingId&&d.base?todoAssigneeNames_(d.base):null;document.getElementById('todoText').value=d.text||'';todoAssigneeSelected=d.assignee??'Alle';todoAssigneeExtras_=Array.isArray(d.extraAssignees)?d.extraAssignees:todoAssigneeNames_(d.base).slice(1);document.getElementById('todoPriority').value=d.priority||'normal';document.getElementById('todoDueDate').value=d.due||'';document.getElementById('todoTaskType').value=d.taskType || (isAsNeededTodo(d.base) ? 'as-needed' : d.weekly ? 'weekly' : isDailyTodo(d.base) ? 'daily' : 'once');document.getElementById('todoScheduledWeek').value=d.week||todoWeekKey();document.querySelectorAll('#todoScheduleDays input').forEach(x=>x.checked=(d.days||[]).map(String).includes(x.value));updateTodoScheduleFields();document.getElementById('todoMoreOptions').open=true;todoExistingMedia=draftClone_(d.existingMedia||[]);todoPendingMedia=draftClone_(d.pendingMedia||[]);todoRemovedMedia=draftClone_(d.removedMedia||[]);renderTodoMediaPicker_();await renderTodoAssigneePicker();
   }
   async function restoreNoticeDraft_(d){
     if(!noticeDraftAllowed_(d))return;
@@ -37457,8 +37484,7 @@ function getRole() { return localStorage.getItem('ponyUserRole'); }
     if (level !== 'own') return false;
     const me = cleanName(currentUserName || (typeof getRememberedUserName === 'function' ? getRememberedUserName() : ''));
     if (!item) return mode === 'view';
-    const assignee = cleanName(item.assignee || '');
-    return !!me && (assignee === me || (mode === 'view' && cleanName(item.author || '') === me));
+    return !!me && (todoAssigneeNames_(item).some(name=>cleanName(name)===me) || (mode === 'view' && cleanName(item.author || '') === me));
   }
 
   function groupIdFromPonyGroupKey(key) {
@@ -39731,8 +39757,7 @@ body { background:var(--bg) !important; color:var(--text) !important; }
 }
 #todoScreen .todo-recipients[open] > summary::after { margin-bottom:-4px; transform:rotate(225deg); }
 #todoScreen .todo-recipients > summary:focus-visible,
-#todoScreen .todo-recipient-options input:focus-visible,
-#todoScreen #todoAssigneeSelect:focus-visible { outline:2px solid var(--tasks-ink); outline-offset:2px; }
+#todoScreen .todo-recipient-options input:focus-visible { outline:2px solid var(--tasks-ink); outline-offset:2px; }
 #todoScreen .todo-recipient-options { padding:0 8px 8px; }
 #todoScreen .todo-recipient-people {
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px 8px;
@@ -39746,10 +39771,6 @@ body { background:var(--bg) !important; color:var(--text) !important; }
 #todoScreen .todo-recipient-options label:has(input:checked) { background:var(--tasks-soft); color:var(--tasks-ink); }
 #todoScreen .todo-recipient-options input { flex:none; inline-size:18px; block-size:18px; margin:0; accent-color:var(--tasks-ink); }
 @media (max-width:520px) { #todoScreen .todo-recipient-people { grid-template-columns:minmax(0,1fr); } }
-#todoScreen #todoAssigneeSelect {
-  width:100%; min-height:44px; padding:10px 34px 10px 12px; background:#fff;
-  border:1px solid #CDDAD1; border-radius:11px; color:var(--text); font:600 13.5px var(--font-display);
-}
 #todoScreen .todo-assignee-tools { margin:8px 0 2px; }
 #todoScreen .todo-assignee-tools > summary { color:#667B6B; cursor:pointer; font-size:11.5px; padding:6px 0; }
 #todoScreen .todo-assignee-tools-inner { margin-top:9px; padding:12px; border:1px solid var(--border); border-radius:10px; background:#F8FAF7; display:grid; gap:7px; }
