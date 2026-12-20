@@ -12954,6 +12954,8 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
   <div class="detail-sub" id="changelogVersionLabel">Stall Abenteuerhof · Version 1.25.11 · 24.10.2026</div>
 
   <div class="card changelog-card">
+    <div class="changelog-version">Version 1.26.00</div>
+    <p>Der Abschnitt „Wiederkehrende Aufgaben“ steht oben in der Aufgabenliste. Dort findest du offene und abgehakte Wiederholungen mit ihrem Verlauf.</p>
     <div class="changelog-version">Version 1.25.99</div>
     <p>Alle wiederkehrenden Aufgaben zeigen, wann und von wem sie erledigt wurden. Wöchentliche und tägliche Aufgaben behalten ihre bisherigen Einträge beim nächsten Abhaken.</p>
     <div class="changelog-version">Version 1.25.98</div>
@@ -14117,8 +14119,11 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
 
       <div id="todoListView">
         <h2 class="sr-only" id="todoOpenLabel">Offene Aufgaben</h2>
-        <div class="todo-group-stack" id="todoOpenList" aria-label="Offene Aufgaben"></div>
-        <details id="todoRecurringDrawer" class="todo-completed-drawer" open hidden><summary>Wiederkehrende Aufgaben <span id="todoRecurringCount"></span></summary><div id="todoRecurringList" class="entry-list todo-list"></div></details>
+        <details id="todoRecurringDrawer" class="todo-completed-drawer" open>
+          <summary>Wiederkehrende Aufgaben <span id="todoRecurringCount"></span></summary>
+          <div id="todoRecurringList" class="entry-list todo-list"></div>
+        </details>
+        <div class="todo-group-stack" id="todoOpenList" aria-label="Offene Einzelaufgaben"></div>
         <details id="todoCompletedDrawer" class="todo-completed-drawer">
           <summary>Erledigte Aufgaben <span id="todoCompletedDrawerCount"></span></summary>
           <div id="todoCompletedList" class="entry-list todo-list"></div>
@@ -16842,7 +16847,7 @@ function updateThemePresetSelection(colors) {
 }
 
 
-const STALL_APP_VERSION = '1.25.99';
+const STALL_APP_VERSION = '1.26.00';
 const STALL_APP_VERSION_DATE = "20.12.2026";
 (function syncVersionLabels_() {
   const versionText = `Version ${STALL_APP_VERSION} · ${STALL_APP_VERSION_DATE}`;
@@ -23517,7 +23522,7 @@ var TodoSchedule = (function () {
       if (todoView === 'week') {
         if (recurring.parentElement !== views.week) views.week.appendChild(recurring);
       } else {
-        const anchor = document.getElementById(todoTaskScope === 'mine' ? 'todoOpenList' : 'todoCompletedDrawer');
+        const anchor = document.getElementById('todoOpenList');
         if (recurring.nextElementSibling !== anchor) views.list.insertBefore(recurring, anchor);
       }
       Object.entries(views).forEach(([name,el]) => { if (el) el.hidden = todoView !== name; });
@@ -23551,7 +23556,7 @@ var TodoSchedule = (function () {
       const remaining=items.filter(item=>{
         if (todoIsDone(item)) return false;
         if (TodoSchedule.planned(item)) return item.repeat!=='weekly' && item.scheduledWeek<todoDisplayWeek;
-        if (isDailyTodo(item) || isWeeklyTodo(item)) return true;
+        if (isRecurringTodo(item)) return false;
         return !item.dueDate || item.dueDate<todoDisplayWeek;
       });
       const more=document.getElementById('todoWeekOther');more.innerHTML='';
@@ -23968,6 +23973,7 @@ var TodoSchedule = (function () {
 
     function todoWeekKey() { return mondayOfWeek(todayStr()); }
     function isAsNeededTodo(item) { return !!item && item.repeat === 'as-needed'; }
+    function isRecurringTodo(item) { return isAsNeededTodo(item) || isWeeklyTodo(item) || isDailyTodo(item); }
     function isWeeklyTodo(item) { return item && item.repeat === 'weekly'; }
     function isWeeklyTodoDoneThisWeek(item) { return TodoSchedule.planned(item) ? TodoSchedule.allDone(item,todoWeekKey()) : isWeeklyTodo(item) && item.weeklyDoneWeek === todoWeekKey(); }
     function isDailyTodo(item) { return item && ['daily','daily-foej'].includes(item.repeat); }
@@ -24116,7 +24122,7 @@ var TodoSchedule = (function () {
         if (priorityCompare) return priorityCompare;
         return (b.created||0)-(a.created||0);
       };
-      const recurring = items.filter(item => isAsNeededTodo(item) || ((isDailyTodo(item) || isWeeklyTodo(item)) && todoIsDone(item))).sort((a,b)=>String(a.text||'').localeCompare(String(b.text||''),'de'));
+      const recurring = items.filter(isRecurringTodo).sort(order);
       const open = items.filter(item => !isAsNeededTodo(item) && !todoIsDone(item)).sort(order);
       const done = items.filter(todoIsDone).sort((a,b) => {
         const aAt = a.completedAt || a.weeklyCompletedAt || a.dailyCompletedAt || a.updated || 0;
@@ -24171,15 +24177,26 @@ var TodoSchedule = (function () {
       fill('todoMineList',mineOther,todoSearchQuery ? 'Keine passende eigene Aufgabe gefunden.' : 'Keine weiteren eigenen Aufgaben.');
       fill('todoOtherList',otherOpen,todoSearchQuery ? 'Keine weitere passende Aufgabe gefunden.' : 'Keine weiteren offenen Aufgaben.');
 
-      document.getElementById('todoOpenLabel').textContent = `Offene Aufgaben · ${open.length}`;
+      const openOnce = open.filter(item=>!isRecurringTodo(item));
+      const doneOnce = done.filter(item=>!isRecurringTodo(item));
+      document.getElementById('todoOpenLabel').textContent = `Offene Einzelaufgaben · ${openOnce.length}`;
       document.getElementById('todoDoneLabel').textContent = `Erledigt · ${done.length}`;
-      renderTodoGroups(open,today,recurring.length > 0);
-      document.getElementById('todoRecurringDrawer').hidden = recurring.length === 0;
-      fill('todoRecurringList',recurring,'Noch keine wiederkehrenden Aufgaben in dieser Ansicht.');
+      renderTodoGroups(openOnce,today,recurring.length > 0);
+      const recurringList = document.getElementById('todoRecurringList');
+      recurringList.replaceChildren(...recurring.map(item=>renderTodoEntry(item)));
+      if (!recurring.length) {
+        const hint = document.createElement('p');
+        hint.className = 'field-help todo-recurring-empty';
+        hint.textContent = todoSearchQuery ? 'Keine passende wiederkehrende Aufgabe gefunden.' :
+          todoTaskScope === 'mine' ? 'Dir sind keine wiederkehrenden Aufgaben zugeordnet. Unter Team findest du die Aufgaben der anderen.' :
+          todoPersonFilter !== 'Alle' ? 'Für diese Person gibt es keine wiederkehrenden Aufgaben.' :
+          'Wähle beim Anlegen „Nach Bedarf“ oder „Jede Woche“, damit die Aufgabe hier erscheint.';
+        recurringList.appendChild(hint);
+      }
       document.getElementById('todoRecurringCount').textContent=`(${recurring.length})`;
       fill('todoDoneList',done,todoSearchQuery ? 'Keine passende erledigte Aufgabe gefunden.' : 'Noch keine erledigten Aufgaben.');
-      fill('todoCompletedList',done,todoSearchQuery ? 'Keine passende erledigte Aufgabe gefunden.' : 'Noch keine erledigten Aufgaben.');
-      document.getElementById('todoCompletedDrawerCount').textContent=`(${done.length})`;
+      fill('todoCompletedList',doneOnce,todoSearchQuery ? 'Keine passende erledigte Einzelaufgabe gefunden.' : 'Noch keine erledigten Einzelaufgaben.');
+      document.getElementById('todoCompletedDrawerCount').textContent=`(${doneOnce.length})`;
       if (todoView === 'week') await renderTodoWeek(items.filter(item=>!isAsNeededTodo(item)));
       applyTodoView();
 
@@ -39776,6 +39793,12 @@ body { background:var(--bg) !important; color:var(--text) !important; }
 </style>
 <style id="todo-personal-team-redesign-v1252">
 /* Klar priorisierte, barrierearme Aufgabenoberfläche: Meine Aufgaben | Team */
+#todoScreen #todoRecurringDrawer {border:1px solid #D7E2D9;border-radius:12px;background:#F7FAF7;margin:12px 0;padding:0 12px;}
+#todoScreen #todoRecurringDrawer > summary {color:#35584B;font-size:14px;}
+#todoScreen #todoRecurringDrawer > summary::after {content:"";width:7px;height:7px;margin-left:auto;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);}
+#todoScreen #todoRecurringDrawer[open] > summary::after {transform:rotate(45deg);}
+#todoScreen #todoRecurringDrawer > .todo-list {margin:0 0 8px;}
+#todoScreen .todo-recurring-empty {margin:0;padding:0 0 6px;}
 #todoScreen .todo-history-area {padding:0 12px 12px;}
 #todoScreen .todo-last-completion {margin:0 0 8px;color:var(--text-secondary);font-size:13px;}
 #todoScreen .todo-history-actions {display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:8px;}
