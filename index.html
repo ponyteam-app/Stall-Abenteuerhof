@@ -12954,6 +12954,8 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
   <div class="detail-sub" id="changelogVersionLabel">Stall Abenteuerhof · Version 1.25.11 · 24.10.2026</div>
 
   <div class="card changelog-card">
+    <div class="changelog-version">Version 1.25.98</div>
+    <p>Beim Anlegen wählst du Einmalig, Nach Bedarf oder Jede Woche. Bei Aufgaben nach Bedarf steht die letzte Erledigung direkt über den Aktionen.</p>
     <div class="changelog-version">Version 1.25.97</div>
     <p>Wiederkehrende Aufgaben nach Bedarf stehen unter „Meine Aufgaben“ direkt über den Einzelaufgaben.</p>
     <div class="changelog-version">Version 1.25.96</div>
@@ -13977,13 +13979,24 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
             <div class="todo-assignee-picker" id="todoAssigneePicker"></div>
           </div>
           <div class="todo-core-field">
-            <label class="simple-check"><input type="checkbox" id="todoAsNeeded"> Wiederkehrend nach Bedarf</label><p class="field-help">Bleibt bestehen und speichert jede Erledigung im Verlauf.</p><label for="todoDueDate">Fällig</label>
-            <div class="todo-due-row">
-              <input type="date" id="todoDueDate">
-              <button type="button" class="todo-date-shortcut" id="todoDueTodayBtn">Heute</button>
-              <button type="button" class="todo-date-shortcut" id="todoDueTomorrowBtn">Morgen</button>
-              <button type="button" class="todo-date-shortcut" id="todoDueClearBtn">Kein Datum</button>
+            <label for="todoTaskType">Wie oft fällt die Aufgabe an?</label>
+            <select id="todoTaskType" aria-describedby="todoTaskTypeHelp">
+              <option value="once">Einmalig</option>
+              <option value="as-needed">Nach Bedarf</option>
+              <option value="weekly">Jede Woche</option>
+              <option value="daily" hidden>Täglich</option>
+            </select>
+            <p class="field-help" id="todoTaskTypeHelp" hidden></p>
+            <div id="todoDueFields">
+              <label for="todoDueDate">Fällig</label>
+              <div class="todo-due-row">
+                <input type="date" id="todoDueDate">
+                <button type="button" class="todo-date-shortcut" id="todoDueTodayBtn">Heute</button>
+                <button type="button" class="todo-date-shortcut" id="todoDueTomorrowBtn">Morgen</button>
+                <button type="button" class="todo-date-shortcut" id="todoDueClearBtn">Kein Datum</button>
+              </div>
             </div>
+            <div id="todoWeeklySchedule"></div>
           </div>
         </div>
 
@@ -13994,18 +14007,15 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
         <div class="save-status" id="todoSaveStatus" role="status" aria-live="polite"></div>
 
         <details class="additional-fields todo-plan-details" id="todoMoreOptions">
-          <summary>Weitere Angaben (optional): Wiederholung, Priorität, Foto</summary>
+          <summary>Weitere Angaben</summary>
           <label>Priorität<select id="todoPriority"><option value="normal">Normal</option><option value="important">Wichtig</option><option value="urgent">Dringend</option></select></label>
 
-          <fieldset class="todo-schedule-days">
+          <fieldset class="todo-schedule-days" id="todoScheduleFields">
             <legend>An bestimmten Wochentagen</legend>
             <div class="todo-day-choices" id="todoScheduleDays"></div>
             <p class="field-help">Nur auswählen, wenn die Aufgabe an festen Tagen anfällt.</p>
             <label id="todoScheduleWeekWrap" hidden>Woche ab Montag<input type="date" id="todoScheduledWeek"></label>
           </fieldset>
-
-          <label class="simple-check"><input type="checkbox" id="todoWeekly"> Jede Woche wiederholen</label>
-
 
         <div class="media-picker todo-media-picker">
           <div class="media-picker-head">
@@ -16830,7 +16840,7 @@ function updateThemePresetSelection(colors) {
 }
 
 
-const STALL_APP_VERSION = '1.25.97';
+const STALL_APP_VERSION = '1.25.98';
 const STALL_APP_VERSION_DATE = "20.12.2026";
 (function syncVersionLabels_() {
   const versionText = `Version ${STALL_APP_VERSION} · ${STALL_APP_VERSION_DATE}`;
@@ -23358,19 +23368,27 @@ var TodoSchedule = (function () {
     const TODO_SHORT_DAYS = ['Mo','Di','Mi','Do','Fr','Sa','So'];
     function todoActiveWeek(item) { return item.repeat==='weekly'?todoWeekKey():item.scheduledWeek; }
     function updateTodoScheduleFields() {
-      const asNeeded = document.getElementById('todoAsNeeded').checked;
-      if (asNeeded) {
-        document.getElementById('todoDueDate').value='';
-        document.getElementById('todoWeekly').checked=false;
-        document.querySelectorAll('#todoScheduleDays input').forEach(input=>{input.checked=false;});
-      }
-      ['todoDueDate','todoDueTodayBtn','todoDueTomorrowBtn','todoDueClearBtn','todoWeekly'].forEach(id=>{document.getElementById(id).disabled=asNeeded;});
+      const picker = document.getElementById('todoTaskType');
+      const asNeeded = picker.value === 'as-needed';
+      const weekly = picker.value === 'weekly';
+      picker.querySelector('[value="daily"]').hidden = picker.value !== 'daily';
+      const help = document.getElementById('todoTaskTypeHelp');
+      help.hidden = picker.value === 'once';
+      help.textContent = asNeeded ? 'Jede Erledigung bekommt ein Datum im Verlauf.' :
+        weekly ? 'Die Aufgabe ist jede Woche erneut offen.' : 'Die Aufgabe ist jeden Tag erneut offen.';
+      document.getElementById('todoDueFields').hidden = asNeeded;
+      const schedule = document.getElementById('todoScheduleFields');
+      schedule.hidden = asNeeded;
+      const weeklySlot = document.getElementById('todoWeeklySchedule');
+      if (weekly && schedule.parentElement !== weeklySlot) weeklySlot.appendChild(schedule);
+      if (!weekly && schedule.parentElement === weeklySlot) document.querySelector('#todoMoreOptions .todo-media-picker').before(schedule);
+      ['todoDueDate','todoDueTodayBtn','todoDueTomorrowBtn','todoDueClearBtn'].forEach(id=>{document.getElementById(id).disabled=asNeeded;});
       document.querySelectorAll('#todoScheduleDays input').forEach(input=>{input.disabled=asNeeded;});
       const selected = document.querySelectorAll('#todoScheduleDays input:checked').length>0;
       document.getElementById('todoScheduleWeekWrap').hidden=!selected;
       if (selected && !document.getElementById('todoScheduledWeek').value) document.getElementById('todoScheduledWeek').value=todoDisplayWeek||todoWeekKey();
     }
-    document.getElementById('todoAsNeeded').addEventListener('change',updateTodoScheduleFields);
+    document.getElementById('todoTaskType').addEventListener('change',updateTodoScheduleFields);
     function currentTodoUserName() {
       const name = normalizeTodoAssigneeName(currentUserName || getRememberedUserName() || '');
       return name === 'Alle' ? '' : name;
@@ -23991,8 +24009,7 @@ var TodoSchedule = (function () {
       document.getElementById('todoPriority').value = 'normal';
       document.getElementById('todoDueDate').value = '';
       document.getElementById('todoFormCard').dataset.dueInitialized = 'true';
-      document.getElementById('todoAsNeeded').checked = false;
-      document.getElementById('todoWeekly').checked = false;
+      document.getElementById('todoTaskType').value = 'once';
       document.querySelectorAll('#todoScheduleDays input').forEach(input=>{input.checked=false;});
       document.getElementById('todoScheduledWeek').value=todoDisplayWeek||todoWeekKey();
       updateTodoScheduleFields();
@@ -24011,8 +24028,7 @@ var TodoSchedule = (function () {
       document.getElementById('todoText').value = item.text || '';
       document.getElementById('todoPriority').value = item.priority || 'normal';
       document.getElementById('todoDueDate').value = item.dueDate || '';
-      document.getElementById('todoAsNeeded').checked = isAsNeededTodo(item);
-      document.getElementById('todoWeekly').checked = isWeeklyTodo(item);
+      document.getElementById('todoTaskType').value = isAsNeededTodo(item) ? 'as-needed' : isWeeklyTodo(item) ? 'weekly' : isDailyTodo(item) ? 'daily' : 'once';
       document.querySelectorAll('#todoScheduleDays input').forEach(input=>{input.checked=TodoSchedule.days(item).includes(Number(input.value));});
       document.getElementById('todoScheduledWeek').value=item.scheduledWeek||todoDisplayWeek||todoWeekKey();
       updateTodoScheduleFields();
@@ -24258,9 +24274,9 @@ var TodoSchedule = (function () {
         <span class="todo-row-chevron" aria-hidden="true">›</span>
         <button type="button" class="todo-edit-pencil" aria-label="Aufgabe bearbeiten" title="Aufgabe bearbeiten" aria-controls="${detailId}" aria-expanded="${expanded}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z"/></svg></button>
       </div>
-      ${asNeeded ? `<div class="todo-history-area" style="padding:0 12px 12px">
-        <p class="field-help">${history.length?'Zuletzt erledigt: '+escapeHtml(fmtDate(history[0].date))+(history[0].by?' · '+escapeHtml(history[0].by):''):'Noch nicht erledigt'}</p>
-        ${readOnly?'':`<button type="button" class="submit-btn todo-history-today">Heute erledigt</button><button type="button" class="toggle-details todo-history-other" aria-expanded="false">Anderes Datum eintragen</button><div class="todo-history-backdate" hidden><label class="field-help">Erledigt am <input type="date" class="todo-history-date" value="${todayStr()}" max="${todayStr()}"></label><button type="button" class="submit-btn todo-history-add">Eintrag speichern</button></div>`}
+      ${asNeeded ? `<div class="todo-history-area">
+        <p class="todo-last-completion">${history.length?`Zuletzt erledigt <strong>${escapeHtml(fmtDate(history[0].date))}</strong>${history[0].by?' · '+escapeHtml(history[0].by):''}`:'Noch keine Erledigung eingetragen'}</p>
+        ${readOnly?'':`<div class="todo-history-actions"><button type="button" class="secondary-btn todo-history-today">Heute erledigt</button><button type="button" class="toggle-details todo-history-other" aria-expanded="false">Anderes Datum eintragen</button></div><div class="todo-history-backdate" hidden><label class="field-help">Erledigt am <input type="date" class="todo-history-date" value="${todayStr()}" max="${todayStr()}"></label><button type="button" class="submit-btn todo-history-add">Eintrag speichern</button></div>`}
         <details class="todo-history-details" ${todoHistoryExpandedIds.has(item.id)?'open':''}><summary>Verlauf · ${history.length} ${history.length===1?'Erledigung':'Erledigungen'}</summary>
         ${history.length?history.map(entry=>`<div class="todo-history-row" style="padding:8px 0;border-bottom:1px solid var(--border)"><span>${escapeHtml(fmtDate(entry.date))} · ${escapeHtml(entry.by||'Unbekannt')}</span>${readOnly?'':` <button type="button" class="edit-btn todo-history-edit" data-history-id="${escapeHtml(entry.id)}">Datum ändern</button><div class="todo-history-edit-form" hidden><label>Erledigt am <input type="date" value="${escapeHtml(entry.date)}" max="${todayStr()}"></label><button type="button" class="edit-btn todo-history-save" data-history-id="${escapeHtml(entry.id)}">Speichern</button></div><button type="button" class="delete-btn todo-history-remove" data-history-id="${escapeHtml(entry.id)}">Eintrag löschen</button>`}</div>`).join(''):'<p class="field-help">Noch keine Einträge.</p>'}
         </details></div>` : ''}
@@ -24287,7 +24303,7 @@ var TodoSchedule = (function () {
           </label>
         </div>
         <div class="todo-inline-save-state" ${legacySuggestion ? 'hidden' : ''} aria-live="polite"></div>
-        <div class="todo-detail-actions"><button type="button" class="todo-edit-btn">${legacySuggestion ? 'Als Aufgabe übernehmen' : 'Mehr Optionen'}</button><button type="button" class="delete-btn">Löschen</button></div>
+        <div class="todo-detail-actions"><button type="button" class="todo-edit-btn">${legacySuggestion ? 'Als Aufgabe übernehmen' : 'Aufgabe bearbeiten'}</button><button type="button" class="delete-btn">Löschen</button></div>
       </div>`;
       wireMediaOpeners_(div);
       if (asNeeded) {
@@ -24447,14 +24463,15 @@ var TodoSchedule = (function () {
         todoMediaRemovedAfterSave = [...todoRemovedMedia];
         if (todoPendingMedia.length) uploadedTodoMediaThisSave = await uploadPreparedMedia_(todoPendingMedia);
         const todoMediaForSave = [...todoExistingMedia, ...uploadedTodoMediaThisSave];
-        const asNeeded=document.getElementById('todoAsNeeded').checked;
+        const type = document.getElementById('todoTaskType').value;
+        const asNeeded = type === 'as-needed';
         const selectedDays=asNeeded?[]:[...document.querySelectorAll('#todoScheduleDays input:checked')].map(input=>Number(input.value));
         const weekValue=document.getElementById('todoScheduledWeek').value;
         if (selectedDays.length && !TodoSchedule.date(weekValue)) throw new Error('Bitte eine gültige Planwoche auswählen.');
         const now=Date.now();
         const options = {priority:document.getElementById('todoPriority').value,
           dueDate:asNeeded?'':document.getElementById('todoDueDate').value,
-          repeat:asNeeded?'as-needed':document.getElementById('todoWeekly').checked?'weekly':!selectedDays.length && existing && isDailyTodo(existing)?'daily':'once',
+          repeat:type === 'daily' && isDailyTodo(existing) ? existing.repeat : type,
           scheduleDays:selectedDays,scheduledWeek:selectedDays.length?TodoSchedule.monday(weekValue):''};
         const items = recipients.map((assignee,i) => {
           const item={...(existing || {id:'t'+now+'-'+i+'-'+Math.random().toString(36).slice(2,9),date:todayStr(),author:who,created:now+i,done:false,comments:[]}),...options,assignee,text:taskText};
@@ -35861,7 +35878,7 @@ function getRole() { return localStorage.getItem('ponyUserRole'); }
   function clearDraft_(kind){clearDraftKey_(draftKey_(kind));}
   function healthDraft_(){return {editId:editingGesId||null,base:draftClone_(draftEditBase_.health),ponyId:draftFormPony_.health||activePonyId,date:document.getElementById('gesDate')?.value||'',entryType:document.getElementById('gesEntryType')?.value||'observation',professional:document.getElementById('gesProfessional')?.value||'',note:document.getElementById('gesNote')?.value||'',author:document.getElementById('gesAuthor')?.value||'',rolle:gesRolleVal,important:!!document.getElementById('gesImportant')?.checked,audience:document.getElementById('gesAccessAudience')?.value||'all',visibilityMode:document.querySelector('#gesVisibilityMode .chip.selected')?.dataset.val||'permanent',expiresOn:document.getElementById('gesExpiresOn')?.value||'',photoDataUrl:gesPhotoDataUrl||null,photoRemoved:!!gesPhotoRemoved,oldPhotoFileId:editingGesOldPhotoFileId||null,created:editingGesCreated,ackFields:draftClone_(editingGesAckFields)};}
   function movementDraft_(){return {editId:editingBelId||null,base:draftClone_(draftEditBase_.movement),ponyId:draftFormPony_.movement||activePonyId,date:document.getElementById('belDate')?.value||'',note:document.getElementById('belNote')?.value||'',author:document.getElementById('belAuthor')?.value||'',mode:belActivityMode,activities:[...belAktivitaetVal],ground:[...belBodenarbeitVal],noMovement:[...belNoMovementVal],ort:belOrtVal,gruppe:belGruppeVal,kontext:belKontextVal,ponyGroupId:belPonyGroupId,duration:readDuration('belDurationCustom',belDurationVal),scale:belScaleVal,ponyIds:[...belBatchPonyIds],individualDurations:[...belIndividualDurations_.entries()],pendingBatch:draftClone_(belPendingBatchSave),created:editingBelCreated};}
-  function todoDraft_(){return {editId:todoEditingId||null,base:draftClone_(draftEditBase_.todo),text:document.getElementById('todoText')?.value||'',assignee:todoAssigneeSelected,extraAssignees:[...todoAssigneeExtras_],priority:document.getElementById('todoPriority')?.value||'normal',due:document.getElementById('todoDueDate')?.value||'',weekly:!!document.getElementById('todoWeekly')?.checked,week:document.getElementById('todoScheduledWeek')?.value||'',days:[...document.querySelectorAll('#todoScheduleDays input:checked')].map(x=>x.value),existingMedia:draftClone_(todoExistingMedia),pendingMedia:draftClone_(todoPendingMedia),removedMedia:draftClone_(todoRemovedMedia)};}
+  function todoDraft_(){return {editId:todoEditingId||null,base:draftClone_(draftEditBase_.todo),text:document.getElementById('todoText')?.value||'',assignee:todoAssigneeSelected,extraAssignees:[...todoAssigneeExtras_],priority:document.getElementById('todoPriority')?.value||'normal',due:document.getElementById('todoDueDate')?.value||'',taskType:document.getElementById('todoTaskType').value,week:document.getElementById('todoScheduledWeek')?.value||'',days:[...document.querySelectorAll('#todoScheduleDays input:checked')].map(x=>x.value),existingMedia:draftClone_(todoExistingMedia),pendingMedia:draftClone_(todoPendingMedia),removedMedia:draftClone_(todoRemovedMedia)};}
   function noticeDraft_(){return {writerRole:getRole(),editId:editingInfoId||null,base:draftClone_(draftEditBase_.notice),text:document.getElementById('infoText')?.value||'',author:document.getElementById('infoAuthor')?.value||'',audience:selectedInfoAudience_(),visibilityMode:document.querySelector('#infoVisibilityMode .chip.selected')?.dataset.val||'permanent',expiresOn:document.getElementById('infoExpiresOn')?.value||'',created:editingInfoCreated,date:editingInfoDate,reactions:draftClone_(editingInfoReactions),comments:draftClone_(editingInfoComments),existingMedia:draftClone_(infoExistingMedia),pendingMedia:draftClone_(infoPendingMedia),removedMedia:draftClone_(infoRemovedMedia),voiceDataUrl:voiceDataUrl||null,voiceRemoved:!!voiceRemoved,oldAudioFileId:editingInfoOldAudioFileId||null};}
   function meaningfulDraft_(kind,data){
     if(!data)return false;
@@ -35919,7 +35936,7 @@ function getRole() { return localStorage.getItem('ponyUserRole'); }
   async function restoreTodoDraft_(d){
     document.getElementById('todoFormCard').open=true;
     if(d.editId&&d.base)await startTodoEdit(d.base);
-    todoEditingId=d.editId||null;document.getElementById('todoText').value=d.text||'';todoAssigneeSelected=d.assignee??'Alle';todoAssigneeExtras_=!todoEditingId&&Array.isArray(d.extraAssignees)?d.extraAssignees:[];document.getElementById('todoPriority').value=d.priority||'normal';document.getElementById('todoDueDate').value=d.due||'';document.getElementById('todoWeekly').checked=!!d.weekly;document.getElementById('todoScheduledWeek').value=d.week||todoWeekKey();document.querySelectorAll('#todoScheduleDays input').forEach(x=>x.checked=(d.days||[]).map(String).includes(x.value));updateTodoScheduleFields();document.getElementById('todoMoreOptions').open=true;todoExistingMedia=draftClone_(d.existingMedia||[]);todoPendingMedia=draftClone_(d.pendingMedia||[]);todoRemovedMedia=draftClone_(d.removedMedia||[]);renderTodoMediaPicker_();await renderTodoAssigneePicker();
+    todoEditingId=d.editId||null;document.getElementById('todoText').value=d.text||'';todoAssigneeSelected=d.assignee??'Alle';todoAssigneeExtras_=!todoEditingId&&Array.isArray(d.extraAssignees)?d.extraAssignees:[];document.getElementById('todoPriority').value=d.priority||'normal';document.getElementById('todoDueDate').value=d.due||'';document.getElementById('todoTaskType').value=d.taskType || (isAsNeededTodo(d.base) ? 'as-needed' : d.weekly ? 'weekly' : isDailyTodo(d.base) ? 'daily' : 'once');document.getElementById('todoScheduledWeek').value=d.week||todoWeekKey();document.querySelectorAll('#todoScheduleDays input').forEach(x=>x.checked=(d.days||[]).map(String).includes(x.value));updateTodoScheduleFields();document.getElementById('todoMoreOptions').open=true;todoExistingMedia=draftClone_(d.existingMedia||[]);todoPendingMedia=draftClone_(d.pendingMedia||[]);todoRemovedMedia=draftClone_(d.removedMedia||[]);renderTodoMediaPicker_();await renderTodoAssigneePicker();
   }
   async function restoreNoticeDraft_(d){
     if(!noticeDraftAllowed_(d))return;
@@ -39711,6 +39728,10 @@ body { background:var(--bg) !important; color:var(--text) !important; }
 </style>
 <style id="todo-personal-team-redesign-v1252">
 /* Klar priorisierte, barrierearme Aufgabenoberfläche: Meine Aufgaben | Team */
+#todoScreen .todo-history-area {padding:0 12px 12px;}
+#todoScreen .todo-last-completion {margin:0 0 8px;color:var(--text-secondary);font-size:13px;}
+#todoScreen .todo-history-actions {display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:8px;}
+#todoScreen .todo-history-actions button {min-height:44px;}
 #todoScreen .todo-comment-edit {min-height:36px;margin-inline-start:6px;}
 #todoScreen .todo-comment-edit-form {margin-top:8px;}
 #todoScreen .todo-comment-edit-form label {display:block;}
