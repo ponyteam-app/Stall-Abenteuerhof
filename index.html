@@ -12954,7 +12954,7 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
   <div class="detail-sub" id="changelogVersionLabel">Stall Abenteuerhof · Version 1.25.11 · 24.10.2026</div>
 
   <div class="card changelog-card">
-    <div class="changelog-version">Version 1.26.03</div>
+    <div class="changelog-version">Version 1.26.04</div>
     <p>Im Wochenplan kannst du „Nur wiederkehrende Aufgaben“ auswählen. Einträge mit festem Wochentag bleiben bei ihrem Tag. Die anderen stehen unter „Ohne festen Wochentag“.</p>
     <div class="changelog-version">Version 1.26.01</div>
     <p>Über „Wiederkehrende Aufgaben“ filterst du nach Aufgaben, die regelmäßig oder nach Bedarf anfallen. Die Einträge siehst du, sobald du an der Aufgabe „Verlauf“ öffnest.</p>
@@ -14122,6 +14122,10 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
       <div id="todoListView">
         <h2 class="sr-only" id="todoOpenLabel">Offene Aufgaben</h2>
         <div class="todo-group-stack" id="todoOpenList" aria-label="Offene Aufgaben"></div>
+        <details id="todoRecurringDrawer" class="todo-completed-drawer" open>
+          <summary>Wiederkehrende Aufgaben <span id="todoRecurringCount"></span></summary>
+          <div id="todoRecurringList" class="entry-list todo-list"></div>
+        </details>
         <details id="todoCompletedDrawer" class="todo-completed-drawer">
           <summary>Erledigte Aufgaben <span id="todoCompletedDrawerCount"></span></summary>
           <div id="todoCompletedList" class="entry-list todo-list"></div>
@@ -16850,7 +16854,7 @@ function updateThemePresetSelection(colors) {
 }
 
 
-const STALL_APP_VERSION = '1.26.03';
+const STALL_APP_VERSION = '1.26.04';
 const STALL_APP_VERSION_DATE = "20.12.2026";
 (function syncVersionLabels_() {
   const versionText = `Version ${STALL_APP_VERSION} · ${STALL_APP_VERSION_DATE}`;
@@ -24131,6 +24135,7 @@ var TodoSchedule = (function () {
         if (priorityCompare) return priorityCompare;
         return (b.created||0)-(a.created||0);
       };
+      const recurring = items.filter(isAsNeededTodo).sort((a,b)=>String(a.text||'').localeCompare(String(b.text||''),'de'));
       const open = items.filter(item => !isAsNeededTodo(item) && !todoIsDone(item)).sort(order);
       const done = items.filter(todoIsDone).sort((a,b) => {
         const aAt = a.completedAt || a.weeklyCompletedAt || a.dailyCompletedAt || a.updated || 0;
@@ -24187,7 +24192,10 @@ var TodoSchedule = (function () {
 
       document.getElementById('todoOpenLabel').textContent = `Offene Aufgaben · ${open.length}`;
       document.getElementById('todoDoneLabel').textContent = `Erledigt · ${done.length}`;
-      renderTodoGroups(open,today);
+      renderTodoGroups(open,today,recurring.length>0);
+      document.getElementById('todoRecurringCount').textContent=`(${recurring.length})`;
+      fill('todoRecurringList',recurring,todoSearchQuery ? 'Keine passende wiederkehrende Aufgabe gefunden.' : 'Keine Aufgaben nach Bedarf in dieser Ansicht.');
+      if (todoSearchQuery && recurring.length) document.getElementById('todoRecurringDrawer').open=true;
       fill('todoDoneList',done,todoSearchQuery ? 'Keine passende erledigte Aufgabe gefunden.' : 'Noch keine erledigten Aufgaben.');
       fill('todoCompletedList',done,todoSearchQuery ? 'Keine passende erledigte Aufgabe gefunden.' : 'Noch keine erledigten Aufgaben.');
       document.getElementById('todoCompletedDrawerCount').textContent=`(${done.length})`;
@@ -24566,7 +24574,8 @@ var TodoSchedule = (function () {
             todoSearchQuery='';
             document.getElementById('todoSearchInput').value='';
           }
-          todoView='week'; todoSmartView='week'; todoWeekRecurringOnly=true;
+          if (todoView === 'week') { todoSmartView='week'; todoWeekRecurringOnly=true; }
+          else { todoView='list'; todoSmartView=todoTaskScope==='mine'?'mine':'all'; document.getElementById('todoRecurringDrawer').open=true; }
         }
         resetTodoEditForm(); document.getElementById('todoFormCard').open=false; await renderTodoList(); await renderHome();
         showQueuedSaveStatus_(status, keys, editing?'Änderung gespeichert.':saved===1?'Aufgabe hinzugefügt.':`Aufgabe ${saved} Personen zugewiesen.`);
@@ -30721,6 +30730,7 @@ async function activateGlobalSearchResult(id) {
     todoSmartView = todoView === 'done' ? 'done' : 'all';
     todoFilter='Alle';
     todoExpandedIds.add(entry.todoId);
+    if (isAsNeededTodo(currentTodo)) document.getElementById('todoRecurringDrawer').open=true;
     showScreen('todoScreen');
     await renderTodoList();
     setTimeout(() => {
