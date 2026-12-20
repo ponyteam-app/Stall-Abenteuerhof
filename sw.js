@@ -1,11 +1,11 @@
-const CACHE_NAME = 'stall-abenteuerhof-shell-v12604-20261220';
+const CACHE_NAME = 'stall-abenteuerhof-shell-v12605-20261220';
 const SHELL = [
   './',
   './index.html',
-  './manifest.webmanifest?v=1.26.04',
-  './icon-192.png?v=1.26.04',
-  './icon-512.png?v=1.26.04',
-  './apple-touch-icon.png?v=1.26.04'
+  './manifest.webmanifest?v=1.26.05',
+  './icon-192.png?v=1.26.05',
+  './icon-512.png?v=1.26.05',
+  './apple-touch-icon.png?v=1.26.05'
 ];
 
 self.addEventListener('install', event => {
