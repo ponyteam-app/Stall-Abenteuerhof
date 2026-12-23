@@ -12954,6 +12954,8 @@ body.access-v122-no-tasks #mainNavTodos { display:none !important; }
   <div class="detail-sub" id="changelogVersionLabel">Stall Abenteuerhof · Version 1.25.11 · 24.10.2026</div>
 
   <div class="card changelog-card">
+    <div class="changelog-version">Version 1.26.07</div>
+    <p>Wählst du beim Anlegen mehrere Personen aus, bekommen sie eine gemeinsame Aufgabe. Das Häkchen, Fotos, Kommentare und bei Wiederholungen der Verlauf werden geteilt.</p>
     <div class="changelog-version">Version 1.26.06</div>
     <p>Beim Bearbeiten kannst du weitere Personen für dieselbe Aufgabe auswählen. Sie teilen sich das Häkchen, die Kommentare und bei Wiederholungen den Verlauf.</p>
     <div class="changelog-version">Version 1.26.05</div>
@@ -16856,8 +16858,8 @@ function updateThemePresetSelection(colors) {
 }
 
 
-const STALL_APP_VERSION = '1.26.06';
-const STALL_APP_VERSION_DATE = "20.12.2026";
+const STALL_APP_VERSION = '1.26.07';
+const STALL_APP_VERSION_DATE = "23.12.2026";
 (function syncVersionLabels_() {
   const versionText = `Version ${STALL_APP_VERSION} · ${STALL_APP_VERSION_DATE}`;
   const settingsLabel = document.getElementById('appVersionLabel');
@@ -23909,10 +23911,14 @@ var TodoSchedule = (function () {
       const people = document.createElement('div');
       people.className = 'todo-recipient-people';
       const nameList = new Intl.ListFormat('de-DE', {type:'conjunction'});
+      const sharedHelp = document.createElement('p');
+      sharedHelp.className = 'field-help';
+      sharedHelp.textContent = 'Eine Person hakt für alle ab.';
       const sync = () => {
         const names = todoRecipients_();
         summaryText.textContent = names[0] === 'Alle' ? 'Gesamtes Pferdeteam'
           : names.length ? nameList.format(names) : 'Personen auswählen';
+        sharedHelp.hidden = names.length < 2;
         choices.querySelectorAll('input').forEach(box => { box.checked = names.includes(box.value); });
       };
       let nextFocused = summary;
@@ -23936,6 +23942,7 @@ var TodoSchedule = (function () {
         (isTeam ? choices : people).appendChild(label);
       }
       if (people.childElementCount) choices.appendChild(people);
+      choices.appendChild(sharedHelp);
       recipients.appendChild(choices);
       recipients.addEventListener('toggle', () => { if (recipients.isConnected) todoRecipientsOpen_ = recipients.open; });
       wrap.appendChild(recipients);
@@ -24543,14 +24550,10 @@ var TodoSchedule = (function () {
       if (!taskText) { showSaveStatus(status,'error','Bitte eine Aufgabe eintragen.'); input.focus(); return; }
       const recipients = todoRecipients_();
       if (!recipients.length) { showSaveStatus(status,'error','Bitte wähle mindestens eine Person aus.'); return; }
-      if (!todoEditingId && recipients.length > 1 && (todoExistingMedia.length || todoPendingMedia.length)) {
-        showSaveStatus(status,'error','Fotos kannst du nach dem Zuweisen bei den einzelnen Aufgaben ergänzen.');
-        return;
-      }
       const who = currentUserName || getRememberedUserName() || promptUserName(); if (!who) return;
       button.disabled=true; input.disabled=true;
       showSaveStatus(status,'saving','Speichert …');
-      let saved=0;
+      let saved=false;
       let uploadedTodoMediaThisSave = [];
       let todoMediaRemovedAfterSave = [];
       try {
@@ -24580,46 +24583,41 @@ var TodoSchedule = (function () {
             throw new Error('Die Zuständigkeit wurde inzwischen geändert. Öffne die Aufgabe erneut, bevor du sie speicherst.');
           }
         }
-        const groups = existing ? [names] : names.map(name=>[name]);
-        const items = groups.map((group,i) => {
-          const item={...(existing || {id:'t'+now+'-'+i+'-'+Math.random().toString(36).slice(2,9),date:todayStr(),author:who,created:now+i,done:false,comments:[]}),...options,...todoAssignmentFields_(existing,group,now+i),text:taskText};
-          item.media = todoMediaForSave;
-          if (existing) { item.updated=now; item.updatedBy=who; if (isLegacyTodoSuggestion(item)) item.foejSource='manual'; }
-          if (asNeeded) {
-            if (existing && !isAsNeededTodo(existing)) item.completionHistory=todoHistoryForConversion_(existing);
-            item.done=false;
-          }
-          if (TodoSchedule.planned(item) && item.repeat!=='weekly' && !asNeeded) item.done=TodoSchedule.allDone(item,item.scheduledWeek);
-          return item;
-        });
-        if (items.some(item => !window.StallAccessV122?.canTasks('edit', item))) {
+        const item = {
+          ...(existing || {id:'t'+now+'-0-'+Math.random().toString(36).slice(2,9),date:todayStr(),author:who,created:now,done:false,comments:[]}),
+          ...options,...todoAssignmentFields_(existing,names,now),text:taskText,media:todoMediaForSave
+        };
+        if (existing) { item.updated=now; item.updatedBy=who; if (isLegacyTodoSuggestion(item)) item.foejSource='manual'; }
+        if (asNeeded) {
+          if (existing && !isAsNeededTodo(existing)) item.completionHistory=todoHistoryForConversion_(existing);
+          item.done=false;
+        }
+        if (TodoSchedule.planned(item) && item.repeat!=='weekly' && !asNeeded) item.done=TodoSchedule.allDone(item,item.scheduledWeek);
+        if (!window.StallAccessV122?.canTasks('edit', item)) {
           throw new Error('Dein Zugang kann diese Aufgabe nicht allen ausgewählten Personen zuweisen.');
         }
-        const keys = items.map(item => `todo:${item.id}`);
-        const ok = items.length > 1
-          ? await storageSetMany(items.map(item => {
-              const key = `todo:${item.id}`;
-              return {type:'set',key,value:JSON.stringify(item),...entrySaveOptions_(key,{expectedValue:null,entryCreate:true})};
-            }))
-          : await addTodo(items[0],{afterSyncDeleteFileIds:todoMediaRemovedAfterSave.map(media=>media.fileId).filter(Boolean)});
-        if (!ok) throw new Error('Speichern fehlgeschlagen.');
-        saved = items.length;
+        const key = `todo:${item.id}`;
+        saved=await addTodo(item,{afterSyncDeleteFileIds:todoMediaRemovedAfterSave.map(media=>media.fileId).filter(Boolean)});
+        if (!saved) throw new Error('Speichern fehlgeschlagen.');
         const editing=!!todoEditingId;
         // Removed attachments are deleted only after confirmed synchronization.
         if (options.scheduledWeek) todoDisplayWeek=options.scheduledWeek;
-        if (asNeeded) {
-          if (!items.some(todoMatchesFilter)) {
+        if (asNeeded || (!editing && names.length>1)) {
+          if (!todoMatchesFilter(item)) {
             todoTaskScope='team'; todoPersonFilter='Alle'; todoFilter='Alle';
           }
-          if (todoSearchQuery && !items.some(todoMatchesSearch)) {
+          if (todoSearchQuery && !todoMatchesSearch(item)) {
             todoSearchQuery='';
             document.getElementById('todoSearchInput').value='';
           }
-          if (todoView === 'week') { todoSmartView='week'; todoWeekRecurringOnly=true; }
-          else { todoView='list'; todoSmartView=todoTaskScope==='mine'?'mine':'all'; document.getElementById('todoRecurringDrawer').open=true; }
+          if (asNeeded && todoView === 'week') { todoSmartView='week'; todoWeekRecurringOnly=true; }
+          else {
+            todoView='list'; todoSmartView=todoTaskScope==='mine'?'mine':'all';
+            if (asNeeded) document.getElementById('todoRecurringDrawer').open=true;
+          }
         }
         resetTodoEditForm(); document.getElementById('todoFormCard').open=false; await renderTodoList(); await renderHome();
-        showQueuedSaveStatus_(status, keys, editing?'Änderung gespeichert.':saved===1?'Aufgabe hinzugefügt.':`Aufgabe ${saved} Personen zugewiesen.`);
+        showQueuedSaveStatus_(status, [key], editing?'Änderung gespeichert.':names.length>1?'Gemeinsame Aufgabe gespeichert.':'Aufgabe hinzugefügt.');
       } catch(e) {
         if (!saved && uploadedTodoMediaThisSave.length) await deleteEntryMediaFiles_(uploadedTodoMediaThisSave);
         if (!saved) input.value = taskText;
